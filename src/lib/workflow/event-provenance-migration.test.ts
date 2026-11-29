@@ -15,7 +15,8 @@ const PROVENANCE_FILE = "20261119130000_f19_5_4_2_event_provenance.sql";
 const migrationFiles = readdirSync(MIGRATIONS_URL)
   .filter((name) => name.endsWith(".sql"))
   .sort();
-const readMigration = (name: string) => readFileSync(new URL(name, MIGRATIONS_URL), "utf8");
+const readMigration = (name: string) =>
+  readFileSync(new URL(name, MIGRATIONS_URL), "utf8").replace(/\r\n/g, "\n");
 const withoutComments = (sql: string) =>
   sql
     .split("\n")

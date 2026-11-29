@@ -27,7 +27,7 @@ export function validRequestLink(value: unknown): string | undefined {
 }
 
 /** A URL is only a selector, never authorization or an export dataset. */
-export function linkedAuthorizedRequest<T extends { uuid: string; prototype: boolean }>(
+export function linkedAuthorizedRequest<T extends { uuid: string; prototype?: boolean }>(
   rows: T[], requestId: string | undefined, blocked: boolean,
 ): T | null {
   if (blocked || !validRequestLink(requestId)) return null;

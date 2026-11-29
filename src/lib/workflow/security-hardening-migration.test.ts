@@ -15,7 +15,8 @@ const HARDENING_FILE = "20261119120100_f19_5_4_1_security_hardening.sql";
 const migrationFiles = readdirSync(MIGRATIONS_URL)
   .filter((name) => name.endsWith(".sql"))
   .sort();
-const readMigration = (name: string) => readFileSync(new URL(name, MIGRATIONS_URL), "utf8");
+const readMigration = (name: string) =>
+  readFileSync(new URL(name, MIGRATIONS_URL), "utf8").replace(/\r\n/g, "\n");
 const hardening = readMigration(HARDENING_FILE);
 
 /** SQL with `--` comments removed, so comments cannot satisfy or break a check. */

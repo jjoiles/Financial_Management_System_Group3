@@ -14,7 +14,8 @@ const GUARD_FILE = "20261119072711_f19_2_decision_status_guard.sql";
 const migrationFiles = readdirSync(MIGRATIONS_URL)
   .filter((name) => name.endsWith(".sql"))
   .sort();
-const readMigration = (name: string) => readFileSync(new URL(name, MIGRATIONS_URL), "utf8");
+const readMigration = (name: string) =>
+  readFileSync(new URL(name, MIGRATIONS_URL), "utf8").replace(/\r\n/g, "\n");
 
 const f19_2 = readMigration(F19_2_FILE);
 const guard = readMigration(GUARD_FILE);

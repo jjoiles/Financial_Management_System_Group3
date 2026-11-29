@@ -50,7 +50,8 @@ const CATALOG_STATUSES: readonly RequestStatus[] = [
 const metrics = (): EfficiencyMetricDefinition[] =>
   EFFICIENCY_METRIC_IDS.map((id) => EFFICIENCY_METRICS[id]);
 
-const read = (path: string) => readFileSync(new URL(path, import.meta.url), "utf8");
+const read = (path: string) =>
+  readFileSync(new URL(path, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 const DOC = read("../../docs/F19_Efficiency_Metrics.md");
 
