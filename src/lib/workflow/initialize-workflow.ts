@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { logger } from "@/lib/logger";
 import { routeRequest } from "@/lib/routing/engine";
 import { buildFlowPayload, postToFlow, type RequestRow } from "./power-automate";
+export { runInitializeWorkflow } from "./run-initialize-workflow";
 
 // F7: Power Automate Workflow Initialization
 // F16: Initial SLA Stage Tracking
