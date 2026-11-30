@@ -84,3 +84,32 @@ export function getRequestListState(loading: boolean, count: number, issue: Requ
   if (issue) return "unavailable";
   return "empty";
 }
+
+
+/** Initial number of request rows rendered before progressive loading. */
+export const REQUESTS_PAGE_SIZE = 50;
+
+export type VisibleRequestPage<T> = {
+  visible: T[];
+  total: number;
+  hasMore: boolean;
+};
+
+/**
+ * Limits the number of request records rendered by the list UI without
+ * changing the full collection used for filtering, counts, or CSV export.
+ */
+export function getVisibleRequestPage<T>(
+  requests: readonly T[],
+  visibleCount: number,
+): VisibleRequestPage<T> {
+  const safeCount = Number.isFinite(visibleCount)
+    ? Math.max(0, Math.floor(visibleCount))
+    : 0;
+
+  return {
+    visible: requests.slice(0, safeCount),
+    total: requests.length,
+    hasMore: requests.length > safeCount,
+  };
+}
