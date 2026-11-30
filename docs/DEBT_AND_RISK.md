@@ -453,3 +453,33 @@ The entire codebase has zero automated tests. No test files (`.test.ts`, `.test.
 | **Improve** | This is the core "Improve" task for the semester. The AI-generated architecture optimized for rapid prototyping (everything in one file = fast to generate), but this structure doesn't scale for a team of 5+ developers working on different features simultaneously. Extracting a service layer transforms the codebase from "AI prototype" to "maintainable production system." |
 | **Build** | The extracted modules create clear API boundaries: `schemas/` for validation, `services/` for data access, `hooks/` for stateful logic, `routes/` for UI. Future features (F7: Workflow, F8: Routing, F9: Tracking) can be built against these clean interfaces rather than wedged into a monolithic file. Each module has a single responsibility and can evolve independently. |
 | **Execute** | This issue depends on Issue 2 (tests must exist first to verify behavior is preserved during refactoring). Once complete, it accelerates all future development — new features are built by adding a service function, a hook, and a route component rather than inserting 50 lines into the middle of a 485-line file. Estimated effort: 4–6 hours for a developer familiar with the codebase. |
+
+
+---
+
+## Current Status Addendum — November 30, 2026
+
+This addendum supplements the historical audit above. The original September 17, 2026 findings are retained as historical evidence; their original descriptions are not all current.
+
+### Findings with material progress
+
+| Historical finding | Current evidence | Current status |
+|---|---|---|
+| Item 1 — Monolithic route files | Module 7 PR #350 extracted analytics KPI cards and visualizations from `src/routes/analytics.tsx` into dedicated presentation components. Submission service and validation modules also exist. | Partially remediated; continue to review other route boundaries. |
+| Item 2 — No automated tests | The current `main` tree contains 47 Vitest test files and `.github/workflows/ci.yml` runs tests, changed-file lint, and a build on pull requests. | Remediated from the original zero-test state, but line/branch coverage percentage is not established here. |
+| Item 4 — Prototype localStorage fallback | The request submission service no longer silently stores a failed request in a local prototype fallback; failure returns an error. The issue history records resolution in #127. | Resolved for the request-submission fallback described in the original finding. |
+| Item 5 — Environment file / demo credentials | The root `.env` remains tracked on `main` at this assessment point. Module 13 branch removes it, adds ignore rules, and adds a placeholder-only `.env.example`. | Remediation prepared; pending review and merge. |
+
+### Risks still requiring action
+
+1. **Dependency reproducibility:** The latest CI run for PR #353 failed during `npm ci` because `package-lock.json` lacked required package entries. Tests, lint, and build were skipped. Regenerate the lockfile in a clean Node.js 22 environment and prove the full CI workflow passes.
+2. **Analytics data validity:** F17 remains open. The analytics page uses mock-request fallback data, mock chart series, and a fixed “4.8 days” turnaround KPI. Do not present all analytics output as authoritative until F17 is completed and verified.
+3. **Audit immutability and privacy:** F20 (#20 and #192–#204) remains open, including append-only controls, restricted event insertion, security monitoring, privacy classification, minimization, retention, and access-control testing.
+4. **Live-site readiness:** Issue #242 remains open for deployed-environment testing and final verification sign-off.
+5. **Automated reminders/escalations:** F24 (#24) remains open. It is not part of the release candidate unless explicitly approved and completed before the feature freeze.
+6. **Security headers:** Issue #129 remains open for Cloudflare/Wrangler response-header configuration and deployed verification.
+7. **Manual role/browser evidence:** F12 (#12) and F23 (#23) retain unchecked manual verification notes for elevated-role data and, where supported, Safari/iOS CSV download behavior.
+
+### Interpretation
+
+The repository has moved beyond the original Lovable.dev prototype state: it now has a test suite, server/domain modules, role-based authorization, database migrations, and a PR CI workflow. However, test-file count is not a coverage percentage, a configured CI workflow is not proof of a passing run, and closed parent issues do not replace acceptance evidence. Use the Module 13 release candidate submission for the current go/no-go checklist.
