@@ -8,7 +8,15 @@ import RequestDetailDialog from "@/components/RequestDetailDialog";
 import { Search, Filter, Loader2, FileText } from "lucide-react";
 import type { FundingType, RequestStatus } from "@/lib/mock-data";
 import { formatCurrency } from "@/lib/format";
-import { filterRequests, sortRequests, REQUEST_SORT_OPTIONS, getRequestListState, getVisibleRequestPage, REQUESTS_PAGE_SIZE, type RequestSort } from "@/lib/request-list";
+import {
+  filterRequests,
+  sortRequests,
+  REQUEST_SORT_OPTIONS,
+  getRequestListState,
+  getVisibleRequestPage,
+  REQUESTS_PAGE_SIZE,
+  type RequestSort,
+} from "@/lib/request-list";
 import RequestReadNotice from "@/components/RequestReadNotice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -72,7 +80,9 @@ function RequestsPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {filtered.length} requests{" "}
             {search || statusFilter || fundingFilter ? "matched" : "total"}
-            <span className="ml-2 text-xs">Showing {requestPage.visible.length} of {requestPage.total}</span>
+            <span className="ml-2 text-xs">
+              Showing {requestPage.visible.length} of {requestPage.total}
+            </span>
           </p>
         </div>
         <div className="flex flex-wrap items-start gap-3 sm:justify-end">
@@ -179,7 +189,9 @@ function RequestsPage() {
             <div className="flex justify-center pt-2">
               <Button
                 variant="outline"
-                onClick={() => setVisibleCount((current) => current + REQUESTS_PAGE_SIZE)}
+                onClick={() =>
+                  setVisibleCount((current) => current + REQUESTS_PAGE_SIZE)
+                }
               >
                 Load 50 more ({requestPage.total - requestPage.visible.length} remaining)
               </Button>
