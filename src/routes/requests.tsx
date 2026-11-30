@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { linkedAuthorizedRequest, validRequestLink } from "@/lib/reviewer-notifications";
 import { useFinancialRequests, type EnrichedRequest } from "@/lib/requests-data";
@@ -8,7 +8,7 @@ import RequestDetailDialog from "@/components/RequestDetailDialog";
 import { Search, Filter, Loader2, FileText } from "lucide-react";
 import type { FundingType, RequestStatus } from "@/lib/mock-data";
 import { formatCurrency } from "@/lib/format";
-import { filterRequests, sortRequests, REQUEST_SORT_OPTIONS, getRequestListState, type RequestSort } from "@/lib/request-list";
+import { filterRequests, sortRequests, REQUEST_SORT_OPTIONS, getRequestListState, getVisibleRequestPage, REQUESTS_PAGE_SIZE, type RequestSort } from "@/lib/request-list";
 import RequestReadNotice from "@/components/RequestReadNotice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,12 +40,18 @@ function RequestsPage() {
   const [fundingFilter, setFundingFilter] = useState<FundingType | "">("");
   const [sort, setSort] = useState<RequestSort>("newest");
   const [selected, setSelected] = useState<EnrichedRequest | null>(null);
+  const [visibleCount, setVisibleCount] = useState(REQUESTS_PAGE_SIZE);
 
   const filtered = useMemo(
     () => sortRequests(filterRequests(data, { search, status: statusFilter, funding: fundingFilter }), sort),
     [data, search, statusFilter, fundingFilter, sort],
   );
   const listState = getRequestListState(loading, filtered.length, readIssue);
+
+  // Reset progressive rendering when the user changes the result set.
+  useEffect(() => {
+    setVisibleCount(REQUESTS_PAGE_SIZE);
+  }, [search, statusFilter, fundingFilter, sort]);
 
   const pending = filtered.filter((r) => r.status === "Submitted" || r.status === "Under Review");
   const decided = filtered.filter(
@@ -54,6 +60,9 @@ function RequestsPage() {
   // The page displays Pending first, then Decided, each in the selected F12
   // order. Export those exact rows in that same displayed order.
   const visibleRows = [...pending, ...decided];
+  const requestPage = getVisibleRequestPage(visibleRows, visibleCount);
+  const visiblePending = requestPage.visible.slice(0, pending.length);
+  const visibleDecided = requestPage.visible.slice(pending.length);
   const blocked = loading || !!readIssue || !auth.user || auth.needsMfa;
   const linked = linkedAuthorizedRequest(data, linkedRequestId, blocked);
   const currentSelection = linkedRequestId && closedLink !== linkedRequestId
@@ -68,6 +77,7 @@ function RequestsPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {filtered.length} requests{" "}
             {search || statusFilter || fundingFilter ? "matched" : "total"}
+            <span className="ml-2 text-xs">Showing {requestPage.visible.length} of {requestPage.total}</span>
           </p>
         </div>
         <div className="flex flex-wrap items-start gap-3 sm:justify-end">
@@ -146,15 +156,25 @@ function RequestsPage() {
           <Section
             title="Pending Requests"
             count={pending.length}
-            requests={pending}
+            requests={visiblePending}
             onSelect={setSelected}
           />
           <Section
             title="Submitted & Decided"
             count={decided.length}
-            requests={decided}
+            requests={visibleDecided}
             onSelect={setSelected}
           />
+          {requestPage.hasMore && (
+            <div className="flex justify-center pt-2">
+              <Button
+                variant="outline"
+                onClick={() => setVisibleCount((current) => current + REQUESTS_PAGE_SIZE)}
+              >
+                Load 50 more ({requestPage.total - requestPage.visible.length} remaining)
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
