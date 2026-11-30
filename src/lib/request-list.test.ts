@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { classifyRequestReadError, filterRequests, getRequestListState, getVisibleRequestPage, REQUESTS_PAGE_SIZE, selectVisibleRequests, sortRequests } from "./request-list";
+import {
+  classifyRequestReadError,
+  filterRequests,
+  getRequestListState,
+  getVisibleRequestPage,
+  REQUESTS_PAGE_SIZE,
+  selectVisibleRequests,
+  sortRequests,
+} from "./request-list";
 import type { RequestStatus, FundingType } from "./mock-data";
 
 const rows = [
@@ -86,7 +94,6 @@ describe("F12 access handling", () => {
     expect(selectVisibleRequests([owned, foreign], undefined, false)).toEqual([]);
   });
 });
-
 
 describe("F12 progressive request-list rendering", () => {
   it("renders the first 50 records and reports remaining results", () => {
