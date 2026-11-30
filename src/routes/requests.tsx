@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { linkedAuthorizedRequest, validRequestLink } from "@/lib/reviewer-notifications";
 import { useFinancialRequests, type EnrichedRequest } from "@/lib/requests-data";
@@ -48,11 +48,6 @@ function RequestsPage() {
   );
   const listState = getRequestListState(loading, filtered.length, readIssue);
 
-  // Reset progressive rendering when the user changes the result set.
-  useEffect(() => {
-    setVisibleCount(REQUESTS_PAGE_SIZE);
-  }, [search, statusFilter, fundingFilter, sort]);
-
   const pending = filtered.filter((r) => r.status === "Submitted" || r.status === "Under Review");
   const decided = filtered.filter(
     (r) => r.status === "Approved" || r.status === "Rejected" || r.status === "Completed",
@@ -96,7 +91,10 @@ function RequestsPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input aria-label="Search requests"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setVisibleCount(REQUESTS_PAGE_SIZE);
+              setSearch(e.target.value);
+            }}
             className="bg-background pl-9"
             placeholder="Search by ID, title, requester, department…"
           />
@@ -106,7 +104,10 @@ function RequestsPage() {
           <select
             aria-label="Filter by status"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as RequestStatus | "")}
+            onChange={(e) => {
+              setVisibleCount(REQUESTS_PAGE_SIZE);
+              setStatusFilter(e.target.value as RequestStatus | "");
+            }}
             className="rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="">All Statuses</option>
@@ -119,7 +120,10 @@ function RequestsPage() {
           <select
             aria-label="Filter by funding"
             value={fundingFilter}
-            onChange={(e) => setFundingFilter(e.target.value as FundingType | "")}
+            onChange={(e) => {
+              setVisibleCount(REQUESTS_PAGE_SIZE);
+              setFundingFilter(e.target.value as FundingType | "");
+            }}
             className="rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="">All Funding</option>
@@ -127,7 +131,13 @@ function RequestsPage() {
             <option value="R">Research (R)</option>
             <option value="U">University (U)</option>
           </select>
-          <Select value={sort} onValueChange={(value) => setSort(value as RequestSort)}>
+          <Select
+            value={sort}
+            onValueChange={(value) => {
+              setVisibleCount(REQUESTS_PAGE_SIZE);
+              setSort(value as RequestSort);
+            }}
+          >
             <SelectTrigger aria-label="Sort requests" className="w-[190px] bg-background text-xs">
               <SelectValue />
             </SelectTrigger>
