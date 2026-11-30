@@ -25,7 +25,7 @@ From this checkpoint forward, the team should accept only:
 - Corrections needed to meet already-approved acceptance criteria.
 - Documentation and operator-readiness updates.
 
-Do not add new feature scope during the freeze. Any exception must be documented, prioritized by the team, and approved by the project owner. Non-essential feature PRs should remain outside the release candidate.
+Do not add new feature scope during the freeze. Any exception must be documented, prioritized by the team, and approved by the project owner. Non-essential feature PRs should remain outside the release candidate. This PR documents the proposed freeze policy; it does not technically lock the GitHub board, branch creation, or merge permissions. The project owner/team must ratify and communicate the freeze.
 
 ## 3. Baseline inspected
 
