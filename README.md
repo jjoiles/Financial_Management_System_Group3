@@ -86,7 +86,7 @@ The intended clean-install command is:
 npm ci
 ```
 
-**Current blocker:** The latest CI attempt for [PR #353](https://github.com/jjoiles/Financial_Management_System_Group3/pull/353) failed in the dependency-install step. The npm log reports optional/platform package entries missing from `package-lock.json` (including `@esbuild/*`, `esbuild`, `source-map`, and related packages). The test, lint, and build steps were therefore skipped. The lockfile must be regenerated and validated from a clean Node 22 environment before a release can pass reproducible-install verification. Do not mark this check as passed until `npm ci` succeeds.
+**Current blocker:** CI attempts for [PR #353](https://github.com/jjoiles/Financial_Management_System_Group3/pull/353) and the Module 13 documentation [PR #354](https://github.com/jjoiles/Financial_Management_System_Group3/pull/354) failed in the dependency-install step. The npm log reports optional/platform package entries missing from `package-lock.json` (including `@esbuild/*`, `esbuild`, `source-map`, and related packages). The test, lint, and build steps were therefore skipped. The lockfile must be regenerated and validated from a clean Node 22 environment before a release can pass reproducible-install verification. Do not mark this check as passed until `npm ci` succeeds.
 
 After dependencies install successfully:
 
