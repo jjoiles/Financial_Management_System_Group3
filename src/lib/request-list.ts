@@ -85,7 +85,6 @@ export function getRequestListState(loading: boolean, count: number, issue: Requ
   return "empty";
 }
 
-
 /** Initial number of request rows rendered before progressive loading. */
 export const REQUESTS_PAGE_SIZE = 50;
 
