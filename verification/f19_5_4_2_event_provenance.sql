@@ -328,7 +328,7 @@ BEGIN
   -- f5: attachment_added and attachment_removed.
   PERFORM pg_temp.t_expect_rows('owner attaches a file', 'authenticated', pg_temp.t_owner(), format(
     'INSERT INTO public.request_attachments (request_id, user_id, file_name, file_path) VALUES (%L, %L, %L, %L)',
-    req, pg_temp.t_owner(), 'quote.pdf', req || '/quote.pdf'), 1);
+    req, pg_temp.t_owner(), 'quote.pdf', pg_temp.t_owner() || '/' || req || '/quote.pdf'), 1);
   PERFORM pg_temp.t_assert((pg_temp.t_event(req, 'attachment_added')).metadata ->> 'source' = 'db_trigger', 'f5 attachment_added');
   PERFORM pg_temp.t_expect_rows('owner removes the file', 'authenticated', pg_temp.t_owner(), format(
     'DELETE FROM public.request_attachments WHERE request_id = %L', req), 1);

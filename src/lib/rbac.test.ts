@@ -392,6 +392,38 @@ describe("F21.4 & F21.5: Back-End/Data Authorization & RBAC Security Verificatio
     });
   });
 
+  it("denies attachment uploads to another user's request for every role (F20 AA-1, T16)", () => {
+    for (const role of ["requester", "reviewer", "leadership", "admin"] as const) {
+      expect(
+        authorizeBackendOperation({
+          authenticatedUid: `user-${role}`,
+          userRoles: [role],
+          permission: "attachments:upload_own",
+          resourceOwnerUid: "user-req-1",
+        }),
+      ).toMatchObject({ authorized: false, status: 403, code: "CROSS_USER_RESOURCE_DENIED" });
+
+      expect(
+        authorizeBackendOperation({
+          authenticatedUid: `user-${role}`,
+          userRoles: [role],
+          permission: "attachments:upload_own",
+          resourceOwnerUid: `user-${role}`,
+        }),
+      ).toMatchObject({ authorized: true, boundUid: `user-${role}` });
+    }
+
+    // Staff keep cross-request attachment reads (AA-8 retains broad staff visibility).
+    expect(
+      authorizeBackendOperation({
+        authenticatedUid: "user-rev-1",
+        userRoles: ["reviewer"],
+        permission: "attachments:read_own",
+        resourceOwnerUid: "user-req-1",
+      }),
+    ).toMatchObject({ authorized: true, boundUid: "user-rev-1" });
+  });
+
   it("detects and blocks privilege-escalation and identity-spoofing bypass attempts (F21.5.3)", () => {
     // 1. Payload UID spoofing (authenticated as user-req-2, claiming actor user-req-1)
     expect(

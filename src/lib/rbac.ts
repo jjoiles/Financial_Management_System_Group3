@@ -514,10 +514,16 @@ export type BackendAuthorizationDecision =
       message: string;
     };
 
-const OWN_SCOPED_PERMISSIONS: Readonly<Partial<Record<RbacPermission, RbacPermission>>> = {
+/**
+ * Own-scoped permissions and the elevated permission, if any, that may act on
+ * another user's resource. `null` means no role may act on another user's
+ * resource: attachment uploads are limited to the caller's own requests for
+ * every role (F20 AA-1, docs/F20_Attachment_Authorization_Decision_Record.md).
+ */
+const OWN_SCOPED_PERMISSIONS: Readonly<Partial<Record<RbacPermission, RbacPermission | null>>> = {
   "requests:read_own": "requests:read_all",
   "requests:update_own_pending": "requests:review_decision",
-  "attachments:upload_own": "attachments:read_all",
+  "attachments:upload_own": null,
   "attachments:read_own": "attachments:read_all",
   "workflow_events:read_own": "workflow_events:read_all",
 };
@@ -571,7 +577,9 @@ export function authorizeBackendOperation(
   if (ownerUid && ownerUid !== authUid && request.permission in OWN_SCOPED_PERMISSIONS) {
     const elevatedOverride = OWN_SCOPED_PERMISSIONS[request.permission];
     const hasElevatedOverride =
-      elevatedOverride !== undefined && hasPermission(request.userRoles, elevatedOverride);
+      elevatedOverride !== undefined &&
+      elevatedOverride !== null &&
+      hasPermission(request.userRoles, elevatedOverride);
     if (!hasElevatedOverride) {
       return {
         authorized: false,
