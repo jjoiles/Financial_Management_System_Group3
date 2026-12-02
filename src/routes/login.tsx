@@ -194,13 +194,13 @@ function LoginPage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 {mode === "signup" && (
                   <>
-                    <Field icon={UserRound} label="Display name" value={displayName} onChange={setDisplayName} autoComplete="name" />
-                    <Field icon={Building2} label="Department" value={department} onChange={setDepartment} autoComplete="organization" />
+                    <Field icon={UserRound} label="Display name" value={displayName} onChange={setDisplayName} autoComplete="name" placeholder="Enter your full name" />
+                    <Field icon={Building2} label="Department" value={department} onChange={setDepartment} autoComplete="organization" placeholder="Enter your department" />
                   </>
                 )}
-                <Field icon={Mail} label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" />
+                <Field icon={Mail} label="Email" type="email" value={email} onChange={setEmail} autoComplete="email" placeholder="you@howard.edu" />
                 {mode !== "forgot" && (
-                  <Field icon={Lock} label="Password" type="password" value={password} onChange={setPassword} autoComplete={mode === "signup" ? "new-password" : "current-password"} />
+                  <Field icon={Lock} label="Password" type="password" value={password} onChange={setPassword} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder="Enter your password" />
                 )}
                 {mode === "signin" && (
                   <div className="text-right">
@@ -286,13 +286,29 @@ function LoginPage() {
   );
 }
 
-function Field({ icon: Icon, label, value, onChange, type = "text", autoComplete }: { icon: typeof Mail; label: string; value: string; onChange: (value: string) => void; type?: string; autoComplete?: string }) {
+function Field({
+  icon: Icon,
+  label,
+  value,
+  onChange,
+  type = "text",
+  autoComplete,
+  placeholder,
+}: {
+  icon: typeof Mail;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  type?: string;
+  autoComplete?: string;
+  placeholder?: string;
+}) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-xs font-semibold text-foreground">{label}</span>
       <span className="relative block">
         <Icon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <input required type={type} autoComplete={autoComplete} value={value} onChange={(event) => onChange(event.target.value)} className="h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm text-foreground outline-none transition focus:ring-2 focus:ring-ring" />
+        <input required type={type} autoComplete={autoComplete} placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} className="h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm text-foreground outline-none transition focus:ring-2 focus:ring-ring" />
       </span>
     </label>
   );
