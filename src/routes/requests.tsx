@@ -8,7 +8,15 @@ import RequestDetailDialog from "@/components/RequestDetailDialog";
 import { Search, Filter, Loader2, FileText } from "lucide-react";
 import type { FundingType, RequestStatus } from "@/lib/mock-data";
 import { formatCurrency } from "@/lib/format";
-import { filterRequests, sortRequests, REQUEST_SORT_OPTIONS, getRequestListState, type RequestSort } from "@/lib/request-list";
+import {
+  filterRequests,
+  sortRequests,
+  REQUEST_SORT_OPTIONS,
+  getRequestListState,
+  getVisibleRequestPage,
+  REQUESTS_PAGE_SIZE,
+  type RequestSort,
+} from "@/lib/request-list";
 import RequestReadNotice from "@/components/RequestReadNotice";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +48,7 @@ function RequestsPage() {
   const [fundingFilter, setFundingFilter] = useState<FundingType | "">("");
   const [sort, setSort] = useState<RequestSort>("newest");
   const [selected, setSelected] = useState<EnrichedRequest | null>(null);
+  const [visibleCount, setVisibleCount] = useState(REQUESTS_PAGE_SIZE);
 
   const filtered = useMemo(
     () => sortRequests(filterRequests(data, { search, status: statusFilter, funding: fundingFilter }), sort),
@@ -54,6 +63,9 @@ function RequestsPage() {
   // The page displays Pending first, then Decided, each in the selected F12
   // order. Export those exact rows in that same displayed order.
   const visibleRows = [...pending, ...decided];
+  const requestPage = getVisibleRequestPage(visibleRows, visibleCount);
+  const visiblePending = requestPage.visible.slice(0, pending.length);
+  const visibleDecided = requestPage.visible.slice(pending.length);
   const blocked = loading || !!readIssue || !auth.user || auth.needsMfa;
   const linked = linkedAuthorizedRequest(data, linkedRequestId, blocked);
   const currentSelection = linkedRequestId && closedLink !== linkedRequestId
@@ -68,6 +80,9 @@ function RequestsPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             {filtered.length} requests{" "}
             {search || statusFilter || fundingFilter ? "matched" : "total"}
+            <span className="ml-2 text-xs">
+              Showing {requestPage.visible.length} of {requestPage.total}
+            </span>
           </p>
         </div>
         <div className="flex flex-wrap items-start gap-3 sm:justify-end">
@@ -86,7 +101,10 @@ function RequestsPage() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input aria-label="Search requests"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setVisibleCount(REQUESTS_PAGE_SIZE);
+              setSearch(e.target.value);
+            }}
             className="bg-background pl-9"
             placeholder="Search by ID, title, requester, department…"
           />
@@ -96,7 +114,10 @@ function RequestsPage() {
           <select
             aria-label="Filter by status"
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as RequestStatus | "")}
+            onChange={(e) => {
+              setVisibleCount(REQUESTS_PAGE_SIZE);
+              setStatusFilter(e.target.value as RequestStatus | "");
+            }}
             className="rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="">All Statuses</option>
@@ -109,7 +130,10 @@ function RequestsPage() {
           <select
             aria-label="Filter by funding"
             value={fundingFilter}
-            onChange={(e) => setFundingFilter(e.target.value as FundingType | "")}
+            onChange={(e) => {
+              setVisibleCount(REQUESTS_PAGE_SIZE);
+              setFundingFilter(e.target.value as FundingType | "");
+            }}
             className="rounded-md border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
           >
             <option value="">All Funding</option>
@@ -117,7 +141,13 @@ function RequestsPage() {
             <option value="R">Research (R)</option>
             <option value="U">University (U)</option>
           </select>
-          <Select value={sort} onValueChange={(value) => setSort(value as RequestSort)}>
+          <Select
+            value={sort}
+            onValueChange={(value) => {
+              setVisibleCount(REQUESTS_PAGE_SIZE);
+              setSort(value as RequestSort);
+            }}
+          >
             <SelectTrigger aria-label="Sort requests" className="w-[190px] bg-background text-xs">
               <SelectValue />
             </SelectTrigger>
@@ -146,15 +176,27 @@ function RequestsPage() {
           <Section
             title="Pending Requests"
             count={pending.length}
-            requests={pending}
+            requests={visiblePending}
             onSelect={setSelected}
           />
           <Section
             title="Submitted & Decided"
             count={decided.length}
-            requests={decided}
+            requests={visibleDecided}
             onSelect={setSelected}
           />
+          {requestPage.hasMore && (
+            <div className="flex justify-center pt-2">
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setVisibleCount((current) => current + REQUESTS_PAGE_SIZE)
+                }
+              >
+                Load 50 more ({requestPage.total - requestPage.visible.length} remaining)
+              </Button>
+            </div>
+          )}
         </div>
       )}
 

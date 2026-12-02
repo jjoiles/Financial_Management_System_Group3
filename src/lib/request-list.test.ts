@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { classifyRequestReadError, filterRequests, getRequestListState, selectVisibleRequests, sortRequests } from "./request-list";
+import {
+  classifyRequestReadError,
+  filterRequests,
+  getRequestListState,
+  getVisibleRequestPage,
+  REQUESTS_PAGE_SIZE,
+  selectVisibleRequests,
+  sortRequests,
+} from "./request-list";
 import type { RequestStatus, FundingType } from "./mock-data";
 
 const rows = [
@@ -84,5 +92,48 @@ describe("F12 access handling", () => {
   it("requires ownership for My Requests and a session for any results", () => {
     expect(selectVisibleRequests([owned, foreign], "self", true)).toEqual([owned]);
     expect(selectVisibleRequests([owned, foreign], undefined, false)).toEqual([]);
+  });
+});
+
+describe("F12 progressive request-list rendering", () => {
+  it("renders the first 50 records and reports remaining results", () => {
+    const largeList = Array.from({ length: 120 }, (_, index) => ({ id: index }));
+
+    const page = getVisibleRequestPage(largeList, REQUESTS_PAGE_SIZE);
+
+    expect(page.visible).toEqual(largeList.slice(0, 50));
+    expect(page.visible).toHaveLength(50);
+    expect(page.total).toBe(120);
+    expect(page.hasMore).toBe(true);
+  });
+
+  it("returns all records when the result set fits within the visible limit", () => {
+    const smallList = [{ id: "A" }, { id: "B" }];
+
+    expect(getVisibleRequestPage(smallList, REQUESTS_PAGE_SIZE)).toEqual({
+      visible: smallList,
+      total: 2,
+      hasMore: false,
+    });
+  });
+
+  it("clamps negative and fractional limits safely", () => {
+    const rows = [1, 2, 3, 4];
+
+    expect(getVisibleRequestPage(rows, -5).visible).toEqual([]);
+    expect(getVisibleRequestPage(rows, 2.8).visible).toEqual([1, 2]);
+  });
+
+  it("treats non-finite limits as zero and does not mutate the source list", () => {
+    const rows = [3, 1, 2];
+    const original = [...rows];
+
+    expect(getVisibleRequestPage(rows, Number.NaN)).toEqual({
+      visible: [],
+      total: 3,
+      hasMore: true,
+    });
+    expect(getVisibleRequestPage(rows, Number.POSITIVE_INFINITY).visible).toEqual([]);
+    expect(rows).toEqual(original);
   });
 });
