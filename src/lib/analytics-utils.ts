@@ -88,7 +88,7 @@ function keyFor(date: Date, windowKey: ReportingWindow): string {
   return String(date.getFullYear());
 }
 
-/** Trend points are generated exclusively from the records passed by the authorized request hook. */
+/** Derives trend points exclusively from the authorized request rows passed by the caller. */
 export function buildRequestTrendData(
   requests: readonly AnalyticsRequest[],
   windowKey: ReportingWindow,
@@ -138,9 +138,8 @@ export function buildTurnaroundByDepartment(requests: readonly AnalyticsRequest[
   for (const request of requests) {
     if (request.status !== STATUS.approved && request.status !== STATUS.rejected && request.status !== STATUS.completed) continue;
     const start = dateOf(request);
-    const endValue = request.updatedAt;
-    if (!start || !endValue) continue;
-    const end = new Date(endValue);
+    if (!start || !request.updatedAt) continue;
+    const end = new Date(request.updatedAt);
     if (Number.isNaN(end.getTime()) || end < start) continue;
     const key = request.department?.trim() || "Unspecified";
     const durations = groups.get(key) ?? [];
