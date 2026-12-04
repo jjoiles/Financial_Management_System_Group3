@@ -21,7 +21,7 @@ Prepared from main at d05a392 (includes F15 a827bb2, auth fixes, F10 code/PR #20
 
 A. **Accept draft "F5/F6 Production Deployment Candidate"** (a95dd25). Brings migrations 0003–0008 + recovery route to main. Applies F5/F6 schema to the live database. Synthetic test data is NOT included (it lived only in the draft's test DB).
 B. **Backup gate**: owner confirms a recent backup/export exists (or approves proceeding without one). Minimum fallback: CSV export of the 5 requests, profiles and notifications.
-C. **Apply F10 migration** to live as `0009_f10_reviewer_notifications` from docs/f10/reviewer-notifications.proposed.sql. Not isolation-tested — mitigated by: additive objects only, no change to existing tables/helpers/F11, and docs/f10/disablement-recovery.proposed.sql (disables trigger, keeps data).
+C. **Apply F10 migration** (owner chose: apply with smoke tests, no separate isolated test) to live as `0009_f10_reviewer_notifications` from docs/f10/reviewer-notifications.proposed.sql. Not isolation-tested — mitigated by: additive objects only, no change to existing tables/helpers/F11, and docs/f10/disablement-recovery.proposed.sql (disables trigger, keeps data).
 D. **Assign real reviewer/admin roles** to named, existing teammate accounts (e-mails to be supplied by owner). Those accounts must enrol an authenticator app (AAL2) to see reviewer alerts.
 E. **Recovery configuration**: add secret `F56_RECOVERY_SHARED_SECRET` (generated, never shown) and schedule the recovery job (every 5 minutes = 288 runs/day, or hourly = 24/day).
 F. **Publish** the app.
