@@ -3,5 +3,9 @@
   "name": "tanstack-start-app",
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
+
+  // SSR response security headers are applied by global TanStack Start
+  // middleware in src/start.ts. Wrangler's config schema has no generic
+  // response-header setting for this Worker-based SSR application.
   "main": "@tanstack/react-start/server-entry",
 }

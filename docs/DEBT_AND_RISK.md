@@ -141,9 +141,34 @@
 
 ### Item 17 — Missing Security Headers in Build and Deployment Configuration
 
-- **Category:** Documentation Debt
-- **Description:** Neither `vite.config.ts` nor `wrangler.jsonc` configures any HTTP security headers. There is no Content Security Policy (CSP) header to prevent inline script injection. There is no `Strict-Transport-Security` (HSTS) header to enforce HTTPS. There is no `X-Frame-Options` header to prevent clickjacking. There is no `X-Content-Type-Options: nosniff` header. The build configuration does not explicitly disable source maps for production, meaning the full source code and file structure could be visible in browser developer tools in production.
-- **Remediation Plan:** Add security headers to `wrangler.jsonc` or create a Cloudflare Pages `_headers` file with: `Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`. Add `build: { sourcemap: false }` to the Vite config for production builds.
+- **Category:** Security Configuration Debt
+- **Related issue:** #129 — [X1] Stretch: security headers in wrangler.jsonc
+- **Status:** Implementation completed; deployed HTTPS verification pending.
+
+- **Description:** The application previously lacked a consistent set of HTTP security response headers. Because this application uses TanStack Start with Cloudflare Workers for SSR, Wrangler's configuration schema does not provide a generic response-header setting for dynamic Worker responses. A Cloudflare Pages `_headers` file alone would not protect SSR Worker responses.
+
+- **Remediation Plan:** Apply security headers through global TanStack Start server middleware in `src/start.ts`. Preserve the existing CSRF middleware and explicitly include it in the request middleware configuration. Document the Wrangler configuration limitation in `wrangler.jsonc`.
+
+- **Implemented Security Headers:**
+  - `X-Content-Type-Options: nosniff`
+  - `X-Frame-Options: DENY`
+  - `Referrer-Policy: strict-origin-when-cross-origin`
+  - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
+  - `Strict-Transport-Security: max-age=31536000` on HTTPS requests only.
+
+- **Verification Evidence:**
+  - `npx tsc --noEmit` passed.
+  - `npm test` passed: 49 test files, 1,542 tests passed, 12 skipped.
+  - `npm run build` passed, including the Cloudflare/Nitro build.
+  - Local Cloudflare Worker returned HTTP 200.
+  - Local HTTP response contained all four non-HSTS headers.
+  - HSTS was not expected on the local HTTP response because it is configured for HTTPS requests only.
+  - Verification details are recorded in `docs/ISSUE_129_SECURITY_HEADERS_VERIFICATION.md`.
+  - Local implementation commit: `0a80db3`.
+
+- **Remaining Work:** Verify all five headers on an authorized deployed HTTPS application. Production deployment remains subject to the project's documented release approval and NO-GO restrictions. Do not mark the deployed verification criterion complete until that evidence exists.
+
+- **Scope Note:** A Content Security Policy and production source-map configuration were identified in the original debt description but were not implemented as part of Issue #129. They require separate review and verification.
 
 ---
 
