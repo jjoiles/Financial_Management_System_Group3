@@ -70,7 +70,7 @@
           "format": "uuid"
         },
         "email": {
-          "type": ["string", "null"],
+          "type": "string",
           "format": "email"
         }
       }
