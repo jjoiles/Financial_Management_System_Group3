@@ -82,7 +82,8 @@ function periodStart(date: Date, windowKey: ReportingWindow): Date {
 }
 
 function keyFor(date: Date, windowKey: ReportingWindow): string {
-  if (windowKey === "Week") return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (windowKey === "Week")
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
   if (windowKey === "Month") return date.toLocaleDateString("en-US", { month: "short" });
   if (windowKey === "Quarter") return `Q${Math.floor(date.getMonth() / 3) + 1}`;
   return String(date.getFullYear());
@@ -93,10 +94,14 @@ export function buildRequestTrendData(
   requests: readonly AnalyticsRequest[],
   windowKey: ReportingWindow,
 ): ChartDataPoint[] {
-  const valid = requests.map((request) => ({ request, date: dateOf(request) }))
+  const valid = requests
+    .map((request) => ({ request, date: dateOf(request) }))
     .filter((entry): entry is { request: AnalyticsRequest; date: Date } => !!entry.date);
   if (!valid.length) return [];
-  const latest = valid.reduce((max, entry) => entry.date > max ? entry.date : max, valid[0]!.date);
+  const latest = valid.reduce(
+    (max, entry) => (entry.date > max ? entry.date : max),
+    valid[0]!.date,
+  );
   const current = periodStart(latest, windowKey);
   const periods: Date[] = [];
   const count = windowKey === "Week" || windowKey === "Quarter" ? 8 : windowKey === "Month" ? 6 : 4;
@@ -114,17 +119,23 @@ export function buildRequestTrendData(
     else if (windowKey === "Month") end.setMonth(end.getMonth() + 1);
     else if (windowKey === "Quarter") end.setMonth(end.getMonth() + 3);
     else end.setFullYear(end.getFullYear() + 1);
-    const inPeriod = valid.filter(({ date }) => date >= period && date < end).map(({ request }) => request);
+    const inPeriod = valid
+      .filter(({ date }) => date >= period && date < end)
+      .map(({ request }) => request);
     return {
       month: keyFor(period, windowKey),
       submitted: inPeriod.length,
-      approved: inPeriod.filter((request) => request.status === STATUS.approved || request.status === STATUS.completed).length,
+      approved: inPeriod.filter(
+        (request) => request.status === STATUS.approved || request.status === STATUS.completed,
+      ).length,
       rejected: inPeriod.filter((request) => request.status === STATUS.rejected).length,
     };
   });
 }
 
-export function buildFundingDistribution(requests: readonly AnalyticsRequest[]): FundingDistributionPoint[] {
+export function buildFundingDistribution(
+  requests: readonly AnalyticsRequest[],
+): FundingDistributionPoint[] {
   const totals = new Map<string, number>();
   for (const request of requests) {
     const category = request.fundingType?.trim() || "Unspecified";
@@ -133,10 +144,17 @@ export function buildFundingDistribution(requests: readonly AnalyticsRequest[]):
   return [...totals].map(([name, value]) => ({ name, value }));
 }
 
-export function buildTurnaroundByDepartment(requests: readonly AnalyticsRequest[]): TurnaroundPoint[] {
+export function buildTurnaroundByDepartment(
+  requests: readonly AnalyticsRequest[],
+): TurnaroundPoint[] {
   const groups = new Map<string, number[]>();
   for (const request of requests) {
-    if (request.status !== STATUS.approved && request.status !== STATUS.rejected && request.status !== STATUS.completed) continue;
+    if (
+      request.status !== STATUS.approved &&
+      request.status !== STATUS.rejected &&
+      request.status !== STATUS.completed
+    )
+      continue;
     const start = dateOf(request);
     if (!start || !request.updatedAt) continue;
     const end = new Date(request.updatedAt);
@@ -146,9 +164,13 @@ export function buildTurnaroundByDepartment(requests: readonly AnalyticsRequest[
     durations.push((end.getTime() - start.getTime()) / 86_400_000);
     groups.set(key, durations);
   }
-  return [...groups].map(([department, durations]) => ({
-    department,
-    days: Number((durations.reduce((sum, value) => sum + value, 0) / durations.length).toFixed(1)),
-    count: durations.length,
-  })).sort((a, b) => b.days - a.days);
+  return [...groups]
+    .map(([department, durations]) => ({
+      department,
+      days: Number(
+        (durations.reduce((sum, value) => sum + value, 0) / durations.length).toFixed(1),
+      ),
+      count: durations.length,
+    }))
+    .sort((a, b) => b.days - a.days);
 }
