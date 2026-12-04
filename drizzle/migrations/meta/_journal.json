@@ -64,6 +64,13 @@
       "when": 1796417717881,
       "tag": "0008_f5_fail_closed_durable_capture_errors",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796423836406,
+      "tag": "0009_f10_reviewer_notifications",
+      "breakpoints": true
     }
   ]
 }

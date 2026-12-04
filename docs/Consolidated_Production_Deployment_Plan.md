@@ -57,3 +57,11 @@ G. **Post-deploy smoke tests** (below). Excluded: catch-up/backfill of the 5 old
 - #127: no change needed (removed in 30911b8).
 - Backup: still not verifiable by the agent; owner must confirm via More → Database → Manage → Settings → Export data (or accept proceeding).
 - Remaining for approval: A (accept F5/F6), B (backup), C (F10 migration), E (recovery key + job), F (publish), G (smoke tests).
+
+## 7. Deployment log 2026-12-04 (after owner backup confirmation 08:34:53 UTC)
+- B: backup confirmed by owner (~14 h old; role changes made later are not in it).
+- A: F5/F6 candidate accepted; 5 F5/F6 triggers verified enabled live.
+- C: F10 applied as 0009_f10_reviewer_notifications. Checked live: trigger enabled; functions owned by postgres; anon cannot read alerts or call retry; signed-in users cannot call internal delivery or insert alerts. Requests 5, roles 12, F11 alerts 5 preserved.
+- E: F56_RECOVERY_SHARED_SECRET generated; managed schedule "f56-recovery" every 5 min (288 runs/day). Route accepts the shared secret or the managed schedule credential; unauthenticated/wrong-key calls return 401 (checked).
+- Tests: 1553 passed, 12 skipped, 0 failed.
+- F: publish requested. G (UI smoke tests as requester/admin with authenticator) must be run by account owners; agent has no credentials.

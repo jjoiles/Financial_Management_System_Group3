@@ -35,3 +35,6 @@ Branch: `test/128-end-to-end-verification` (based on `d32bbf2`). Verification/do
 
 ## Final status
 **NOT MET.** Persistence is evidenced for one record and requester visibility passes, but reviewer visibility is BLOCKED and the localStorage criterion FAILS by source inspection until #127 lands. To unblock: merge #127, assign a reviewer role to a test account (#71), then re-run steps 2, 4, 6 on the published URL.
+
+## Production deployment update 2026-12-04
+F10 database objects applied to the live database (migration 0009) after owner backup confirmation; grants/trigger verified by read-only queries. F5/F6 live. #127 fallback removed (30911b8). Remaining: signed-in UI smoke tests on the published app (requester jkayjoyles@gmail.com; admin jkayjoiles@gmail.com with authenticator app). Mark Done only after those pass.

@@ -338,6 +338,100 @@ export type Database = {
           },
         ]
       }
+      reviewer_notification_events: {
+        Row: {
+          created_at: string
+          event_order: number
+          failure_code: string | null
+          id: string
+          outcome: string
+          reason: string
+          recipient_count: number
+          request_id: string
+          request_number: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_order?: never
+          failure_code?: string | null
+          id?: string
+          outcome?: string
+          reason: string
+          recipient_count?: number
+          request_id: string
+          request_number: string
+        }
+        Update: {
+          created_at?: string
+          event_order?: never
+          failure_code?: string | null
+          id?: string
+          outcome?: string
+          reason?: string
+          recipient_count?: number
+          request_id?: string
+          request_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviewer_notification_events_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "financial_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reviewer_notifications: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          read_at: string | null
+          reason: string
+          recipient_user_id: string
+          request_id: string
+          request_number: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          read_at?: string | null
+          reason: string
+          recipient_user_id: string
+          request_id: string
+          request_number: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          read_at?: string | null
+          reason?: string
+          recipient_user_id?: string
+          request_id?: string
+          request_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviewer_notifications_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "reviewer_notification_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reviewer_notifications_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "financial_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -414,6 +508,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      f10_deliver_reviewer_event: {
+        Args: { _event_id: string }
+        Returns: string
+      }
+      f10_retry_reviewer_event: { Args: { _event_id: string }; Returns: string }
+      f10_reviewer_access: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       f5_deliver_audit_record: { Args: { _id: string }; Returns: boolean }
       f5_record_audit: {
         Args: {

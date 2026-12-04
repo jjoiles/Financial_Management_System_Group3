@@ -102,3 +102,6 @@ This section supersedes the initial authorization/grant/event-handling descripti
 9. **UI limitations remain:** newest 100 alerts only, unread count limited to fetched rows, up-to-30-second polling, no retry/outcome UI, no retention policy, no email, and intended deep link not restored automatically through sign-in. These are not claims of immediate or complete delivery.
 
 No existing production data/permissions, account assignments or configuration were changed. No isolated database was created; no SQL or proposed disablement command was executed.
+
+## Production deployment update 2026-12-04
+F10 database objects applied to the live database (migration 0009) after owner backup confirmation; grants/trigger verified by read-only queries. F5/F6 live. #127 fallback removed (30911b8). Remaining: signed-in UI smoke tests on the published app (requester jkayjoyles@gmail.com; admin jkayjoiles@gmail.com with authenticator app). Mark Done only after those pass.

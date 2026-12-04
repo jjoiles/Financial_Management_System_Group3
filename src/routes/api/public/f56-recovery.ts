@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { verifyRecoveryCaller } from "@/lib/f56-recovery";
+import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 
 export const Route = createFileRoute("/api/public/f56-recovery")({
   server: {
@@ -9,7 +10,10 @@ export const Route = createFileRoute("/api/public/f56-recovery")({
         const headers = { "Cache-Control": "no-store" };
         // Disabled until separately approved service configuration is installed.
         if (!expected || expected.length < 32) return Response.json({ error: "Recovery service is not configured." }, { status: 503, headers });
-        if (!(await verifyRecoveryCaller(expected, request.headers.get("Authorization")))) {
+        // Accept the F5/F6 shared secret or the platform-managed schedule credential.
+        const sharedOk = await verifyRecoveryCaller(expected, request.headers.get("Authorization"));
+        const cronOk = !sharedOk && process.env["LOVABLE_CRON_SECRET"] ? (await authenticateCronRequest(request)) === null : false;
+        if (!sharedOk && !cronOk) {
           return Response.json({ error: "Unauthorized." }, { status: 401, headers });
         }
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
