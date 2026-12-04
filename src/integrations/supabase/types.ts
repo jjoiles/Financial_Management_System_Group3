@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.17"
+  }
   public: {
     Tables: {
       f5_audit_records: {
@@ -18,11 +23,12 @@ export type Database = {
           id: string
           last_error_code: string | null
           message: string
-          metadata: Json
+          metadata: NonNullable<Json>
           occurred_at: string
           recipient_user_id: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           attempts?: number
@@ -31,7 +37,7 @@ export type Database = {
           id?: string
           last_error_code?: string | null
           message: string
-          metadata: Json
+          metadata: NonNullable<Json>
           occurred_at?: string
           recipient_user_id: string
           request_id: string
@@ -44,7 +50,7 @@ export type Database = {
           id?: string
           last_error_code?: string | null
           message?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           occurred_at?: string
           recipient_user_id?: string
           request_id?: string
@@ -61,6 +67,7 @@ export type Database = {
           queued_at: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           completed_at?: string | null
@@ -98,7 +105,7 @@ export type Database = {
           funding_source: Database["public"]["Enums"]["funding_source"]
           grant_number: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           needed_by: string
           principal_investigator: string | null
           priority: Database["public"]["Enums"]["request_priority"]
@@ -113,6 +120,7 @@ export type Database = {
           user_id: string
           workflow_triggered_at: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -121,7 +129,7 @@ export type Database = {
           funding_source: Database["public"]["Enums"]["funding_source"]
           grant_number?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           needed_by: string
           principal_investigator?: string | null
           priority?: Database["public"]["Enums"]["request_priority"]
@@ -144,7 +152,7 @@ export type Database = {
           funding_source?: Database["public"]["Enums"]["funding_source"]
           grant_number?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           needed_by?: string
           principal_investigator?: string | null
           priority?: Database["public"]["Enums"]["request_priority"]
@@ -180,6 +188,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           department?: string | null
@@ -213,6 +222,7 @@ export type Database = {
           request_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content_type?: string | null
           created_at?: string
@@ -252,6 +262,7 @@ export type Database = {
           reason: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -296,6 +307,7 @@ export type Database = {
           request_id: string
           request_number: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -333,6 +345,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -355,9 +368,10 @@ export type Database = {
           event_type: string
           id: string
           message: string
-          metadata: Json
+          metadata: NonNullable<Json>
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
           audit_record_id?: string | null
@@ -365,7 +379,7 @@ export type Database = {
           event_type: string
           id?: string
           message: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           request_id: string
         }
         Update: {
@@ -375,7 +389,7 @@ export type Database = {
           event_type?: string
           id?: string
           message?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           request_id?: string
         }
         Relationships: [
@@ -412,7 +426,7 @@ export type Database = {
         Returns: undefined
       }
       f5_retry_audit_records: { Args: { _limit?: number }; Returns: Json }
-      f5_tracked_fields: { Args: never; Returns: string[] }
+      f5_tracked_fields: { Args: Record<PropertyKey, never>; Returns: string[] }
       f6_add_link: {
         Args: { _a: string; _b: string; _reason: string; _type: string }
         Returns: undefined
@@ -581,4 +595,3 @@ export const Constants = {
     },
   },
 } as const
-
