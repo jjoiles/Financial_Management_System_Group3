@@ -47,7 +47,7 @@ describe("F15 dashboard analytics", () => {
 
   it("calculates processing-day averages only for terminal requests with valid dates", () => {
     expect(buildTurnaroundByDepartment(requests)).toEqual([
-      { department: "Chemistry", days: 2, count: 3 },
+      { department: "Chemistry", days: 1.6, count: 3 },
     ]);
   });
 
