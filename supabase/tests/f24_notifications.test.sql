@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(32);
+SELECT plan(31);
 
 -- ------------------------------------------------------------
 -- 1. Schema and permission checks
