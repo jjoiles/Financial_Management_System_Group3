@@ -11,7 +11,7 @@ const browserPorts: SubmissionPorts = {
     // F4 validates this object before the generated JSON column boundary.
     const { data, error } = await supabase
       .from("financial_requests")
-      .insert({ ...row, metadata: metadata as Json })
+      .insert({ ...row, metadata: metadata as NonNullable<Json> })
       .select("id, request_number, created_at")
       .single();
     if (error) throw error;
