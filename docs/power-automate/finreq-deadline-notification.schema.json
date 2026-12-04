@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FinReq F24 Deadline Notification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "event",
+    "notificationId",
+    "notificationType",
+    "requestId",
+    "requestNumber",
+    "approvalStageId",
+    "stageName",
+    "queueId",
+    "deadlineAt",
+    "recipient",
+    "title",
+    "message",
+    "appUrl"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "enum": [1]
+    },
+    "event": {
+      "type": "string",
+      "enum": [
+        "approval.deadline_reminder",
+        "approval.overdue_escalation"
+      ]
+    },
+    "notificationId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "notificationType": {
+      "type": "string",
+      "enum": ["reminder", "escalation"]
+    },
+    "requestId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "requestNumber": {
+      "type": "string"
+    },
+    "approvalStageId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "stageName": {
+      "type": "string"
+    },
+    "queueId": {
+      "type": "string"
+    },
+    "deadlineAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "recipient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["userId", "email"],
+      "properties": {
+        "userId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "email": {
+          "type": "string",
+          "format": "email"
+        }
+      }
+    },
+    "title": {
+      "type": "string"
+    },
+    "message": {
+      "type": "string"
+    },
+    "appUrl": {
+      "type": ["string", "null"],
+      "format": "uri"
+    }
+  }
+}
