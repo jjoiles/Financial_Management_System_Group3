@@ -6,9 +6,7 @@ import {
   type F24Notification,
 } from "./f24-notifications";
 
-function notification(
-  overrides: Partial<F24Notification> = {},
-): F24Notification {
+function notification(overrides: Partial<F24Notification> = {}): F24Notification {
   return {
     id: "notification-1",
     event_id: "event-1",
@@ -35,9 +33,7 @@ describe("visibleF24Notifications", () => {
       notification({ id: "theirs", recipient_user_id: "reviewer-2" }),
     ];
 
-    expect(visibleF24Notifications(rows, "reviewer-1").map((row) => row.id)).toEqual([
-      "mine",
-    ]);
+    expect(visibleF24Notifications(rows, "reviewer-1").map((row) => row.id)).toEqual(["mine"]);
   });
 
   it("keeps both reminder and escalation notification types", () => {
