@@ -17,6 +17,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SlaRouteImport } from './routes/sla'
 import { Route as SubmitRouteImport } from './routes/submit'
 import { Route as TrackingRouteImport } from './routes/tracking'
+import { Route as ApiPublicF56RecoveryRouteImport } from './routes/api/public/f56-recovery'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const TrackingRoute = TrackingRouteImport.update({
   path: '/tracking',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicF56RecoveryRoute = ApiPublicF56RecoveryRouteImport.update({
+  id: '/api/public/f56-recovery',
+  path: '/api/public/f56-recovery',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/sla': typeof SlaRoute
   '/submit': typeof SubmitRoute
   '/tracking': typeof TrackingRoute
+  '/api/public/f56-recovery': typeof ApiPublicF56RecoveryRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/sla': typeof SlaRoute
   '/submit': typeof SubmitRoute
   '/tracking': typeof TrackingRoute
+  '/api/public/f56-recovery': typeof ApiPublicF56RecoveryRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/sla': typeof SlaRoute
   '/submit': typeof SubmitRoute
   '/tracking': typeof TrackingRoute
+  '/api/public/f56-recovery': typeof ApiPublicF56RecoveryRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/sla'
     | '/submit'
     | '/tracking'
+    | '/api/public/f56-recovery'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/sla'
     | '/submit'
     | '/tracking'
+    | '/api/public/f56-recovery'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/sla'
     | '/submit'
     | '/tracking'
+    | '/api/public/f56-recovery'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   SlaRoute: typeof SlaRoute
   SubmitRoute: typeof SubmitRoute
   TrackingRoute: typeof TrackingRoute
+  ApiPublicF56RecoveryRoute: typeof ApiPublicF56RecoveryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/f56-recovery': {
+      id: '/api/public/f56-recovery'
+      path: '/api/public/f56-recovery'
+      fullPath: '/api/public/f56-recovery'
+      preLoaderRoute: typeof ApiPublicF56RecoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   SlaRoute: SlaRoute,
   SubmitRoute: SubmitRoute,
   TrackingRoute: TrackingRoute,
+  ApiPublicF56RecoveryRoute: ApiPublicF56RecoveryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

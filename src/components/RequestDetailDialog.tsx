@@ -459,6 +459,7 @@ function ActivityLog({ requestId }: { requestId: string }) {
 
                 <p className="mt-1 text-xs text-muted-foreground">
                   By {event.actorName} · {new Date(event.createdAt).toLocaleString()}
+                  {event.pending && " · Audit retained — Activity sync pending"}
                 </p>
               </div>
             </li>

@@ -129,6 +129,10 @@ export function createSubmissionService(ports: SubmissionPorts): SubmissionServi
       try {
         inserted = await insertWithRetry(ports, payload.data, requestNumber);
       } catch (error) {
+        if ((error as { code?: string } | null)?.code === "PFA01") {
+          logger.error("request.audit_capture_failed", { requestNumber });
+          return { ok: false, errors: {}, message: "Your request was not saved because required audit evidence could not be retained. Please try again after the service recovers." };
+        }
         if (isDatabaseValidationError(error)) {
           logger.warn("request.rejected_by_database", { requestNumber, error });
           return {

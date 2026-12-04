@@ -1,0 +1,1 @@
+REVOKE ALL ON public.request_links FROM anon;

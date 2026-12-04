@@ -7,13 +7,88 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.17"
-  }
   public: {
     Tables: {
+      f5_audit_records: {
+        Row: {
+          actor_user_id: string | null
+          attempts: number
+          delivered_at: string | null
+          event_type: string
+          id: string
+          last_error_code: string | null
+          message: string
+          metadata: Json
+          occurred_at: string
+          recipient_user_id: string
+          request_id: string
+        }
+        Insert: {
+          actor_user_id?: string | null
+          attempts?: number
+          delivered_at?: string | null
+          event_type: string
+          id?: string
+          last_error_code?: string | null
+          message: string
+          metadata: Json
+          occurred_at?: string
+          recipient_user_id: string
+          request_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          attempts?: number
+          delivered_at?: string | null
+          event_type?: string
+          id?: string
+          last_error_code?: string | null
+          message?: string
+          metadata?: Json
+          occurred_at?: string
+          recipient_user_id?: string
+          request_id?: string
+        }
+        Relationships: []
+      }
+      f6_link_jobs: {
+        Row: {
+          attempts: number
+          completed_at: string | null
+          generation: number
+          last_error_code: string | null
+          next_attempt_at: string
+          queued_at: string
+          request_id: string
+        }
+        Insert: {
+          attempts?: number
+          completed_at?: string | null
+          generation?: number
+          last_error_code?: string | null
+          next_attempt_at?: string
+          queued_at?: string
+          request_id: string
+        }
+        Update: {
+          attempts?: number
+          completed_at?: string | null
+          generation?: number
+          last_error_code?: string | null
+          next_attempt_at?: string
+          queued_at?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "f6_link_jobs_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "financial_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       financial_requests: {
         Row: {
           amount: number
@@ -23,12 +98,13 @@ export type Database = {
           funding_source: Database["public"]["Enums"]["funding_source"]
           grant_number: string | null
           id: string
-          metadata: NonNullable<Json>
+          metadata: Json
           needed_by: string
           principal_investigator: string | null
           priority: Database["public"]["Enums"]["request_priority"]
           request_number: string
           requester_email: string
+          requester_profile_id: string | null
           routed_to: string | null
           status: Database["public"]["Enums"]["request_status"]
           title: string
@@ -37,7 +113,6 @@ export type Database = {
           user_id: string
           workflow_triggered_at: string | null
         }
-        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -46,12 +121,13 @@ export type Database = {
           funding_source: Database["public"]["Enums"]["funding_source"]
           grant_number?: string | null
           id?: string
-          metadata?: NonNullable<Json>
+          metadata?: Json
           needed_by: string
           principal_investigator?: string | null
           priority?: Database["public"]["Enums"]["request_priority"]
           request_number?: string
           requester_email: string
+          requester_profile_id?: string | null
           routed_to?: string | null
           status?: Database["public"]["Enums"]["request_status"]
           title: string
@@ -68,12 +144,13 @@ export type Database = {
           funding_source?: Database["public"]["Enums"]["funding_source"]
           grant_number?: string | null
           id?: string
-          metadata?: NonNullable<Json>
+          metadata?: Json
           needed_by?: string
           principal_investigator?: string | null
           priority?: Database["public"]["Enums"]["request_priority"]
           request_number?: string
           requester_email?: string
+          requester_profile_id?: string | null
           routed_to?: string | null
           status?: Database["public"]["Enums"]["request_status"]
           title?: string
@@ -82,7 +159,15 @@ export type Database = {
           user_id?: string
           workflow_triggered_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "financial_requests_requester_profile_id_fkey"
+            columns: ["requester_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -95,7 +180,6 @@ export type Database = {
           updated_at: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           department?: string | null
@@ -129,7 +213,6 @@ export type Database = {
           request_id: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           content_type?: string | null
           created_at?: string
@@ -160,6 +243,48 @@ export type Database = {
           },
         ]
       }
+      request_links: {
+        Row: {
+          created_at: string
+          id: string
+          link_type: string
+          linked_request_id: string
+          reason: string
+          request_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          link_type: string
+          linked_request_id: string
+          reason: string
+          request_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          link_type?: string
+          linked_request_id?: string
+          reason?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "request_links_linked_request_id_fkey"
+            columns: ["linked_request_id"]
+            isOneToOne: false
+            referencedRelation: "financial_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "request_links_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "financial_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       requester_status_notifications: {
         Row: {
           created_at: string
@@ -171,7 +296,6 @@ export type Database = {
           request_id: string
           request_number: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -209,7 +333,6 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -227,33 +350,42 @@ export type Database = {
       workflow_events: {
         Row: {
           actor_user_id: string | null
+          audit_record_id: string | null
           created_at: string
           event_type: string
           id: string
           message: string
-          metadata: NonNullable<Json>
+          metadata: Json
           request_id: string
         }
-        ComputedFields: never
         Insert: {
           actor_user_id?: string | null
+          audit_record_id?: string | null
           created_at?: string
           event_type: string
           id?: string
           message: string
-          metadata?: NonNullable<Json>
+          metadata?: Json
           request_id: string
         }
         Update: {
           actor_user_id?: string | null
+          audit_record_id?: string | null
           created_at?: string
           event_type?: string
           id?: string
           message?: string
-          metadata?: NonNullable<Json>
+          metadata?: Json
           request_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "workflow_events_audit_record_id_fkey"
+            columns: ["audit_record_id"]
+            isOneToOne: false
+            referencedRelation: "f5_audit_records"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "workflow_events_request_id_fkey"
             columns: ["request_id"]
@@ -268,6 +400,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      f5_deliver_audit_record: { Args: { _id: string }; Returns: boolean }
+      f5_record_audit: {
+        Args: {
+          _actor: string
+          _event: string
+          _message: string
+          _metadata: Json
+          _request: string
+        }
+        Returns: undefined
+      }
+      f5_retry_audit_records: { Args: { _limit?: number }; Returns: Json }
+      f5_tracked_fields: { Args: never; Returns: string[] }
+      f6_add_link: {
+        Args: { _a: string; _b: string; _reason: string; _type: string }
+        Returns: undefined
+      }
+      f6_process_request_links: {
+        Args: { _request: string }
+        Returns: undefined
+      }
+      f6_retry_link_jobs: { Args: { _limit?: number }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -427,3 +581,4 @@ export const Constants = {
     },
   },
 } as const
+

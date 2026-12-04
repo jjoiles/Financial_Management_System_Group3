@@ -22,6 +22,48 @@
       "when": 1794982444411,
       "tag": "0002_f11_restrict_notification_grants",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796417636464,
+      "tag": "0003_f5_f6_logging_and_linking",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796417643000,
+      "tag": "0004_f6_revoke_anonymous_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796417655620,
+      "tag": "0005_f6_activity_privacy_exact_dismissal_and_symmetric_audit",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796417689383,
+      "tag": "0006_f5_durable_audit_evidence_and_protected_retry",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796417710441,
+      "tag": "0007_f6_durable_post_commit_link_jobs",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796417717881,
+      "tag": "0008_f5_fail_closed_durable_capture_errors",
+      "breakpoints": true
     }
   ]
 }

@@ -192,6 +192,14 @@ describe("request submission behavior", () => {
     expect(ports.startWorkflow).not.toHaveBeenCalled();
   });
 
+  it("never reports success when required audit evidence fails", async () => {
+    const { submit, ports, command } = setup();
+    ports.insertRequest.mockRejectedValue({ code: "PFA01" });
+    expect(await submit(command)).toMatchObject({ ok: false, message: expect.stringContaining("not saved") });
+    expect(ports.insertRequest).toHaveBeenCalledTimes(1);
+    expect(ports.startWorkflow).not.toHaveBeenCalled();
+  });
+
   it("recovers a duplicate insert by request number", async () => {
     const { submit, ports, command } = setup();
     ports.insertRequest.mockRejectedValue({ code: "23505" });

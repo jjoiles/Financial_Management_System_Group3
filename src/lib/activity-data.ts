@@ -10,6 +10,7 @@ export type ActivityEvent = {
   actorUserId: string | null;
   actorName: string;
   metadata: Record<string, unknown>;
+  pending?: boolean;
 };
 
 export function useRequestActivity(requestId: string | null, enabled = true) {
@@ -32,11 +33,28 @@ export function useRequestActivity(requestId: string | null, enabled = true) {
       setError(null);
 
       try {
-        const { data, error: dbError } = await supabase
-          .from("workflow_events")
-          .select("id, event_type, message, created_at, actor_user_id, metadata")
-          .eq("request_id", requestId!)
-          .order("created_at", { ascending: true });
+        // F5: delivered history plus durable audit records still awaiting Activity sync.
+        const [history, pending] = await Promise.all([
+          supabase
+            .from("workflow_events")
+            .select("id, event_type, message, created_at, actor_user_id, metadata, audit_record_id")
+            .eq("request_id", requestId!)
+            .order("created_at", { ascending: true }),
+          supabase
+            .from("f5_audit_records")
+            .select("id, event_type, message, occurred_at, actor_user_id, metadata")
+            .eq("request_id", requestId!)
+            .is("delivered_at", null)
+            .order("occurred_at", { ascending: true }),
+        ]);
+        const dbError = history.error ?? pending.error;
+        const historyRows = history.data ?? [];
+        const data = [
+          ...historyRows.map((row) => ({ ...row, pending: false })),
+          ...(pending.data ?? [])
+            .filter((row) => !historyRows.some((event) => event.audit_record_id === row.id))
+            .map((row) => ({ ...row, created_at: row.occurred_at, pending: true })),
+        ].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
 
         if (cancelled) return;
 
@@ -90,6 +108,7 @@ export function useRequestActivity(requestId: string | null, enabled = true) {
               ? (actorNames.get(row.actor_user_id) ?? `User (${row.actor_user_id.slice(0, 8)})`)
               : "System",
             metadata: (row.metadata ?? {}) as Record<string, unknown>,
+            pending: row.pending,
           })),
         );
       } catch (loadError) {
