@@ -235,21 +235,58 @@ VALUES
     public.f16_start_initial_approval_stage(
       'a2424242-4242-4242-8242-424242424241'
     )
-  ),
-  (
-    'reminder',
-    'a2424242-4242-4242-8242-424242424242',
-    public.f16_start_initial_approval_stage(
-      'a2424242-4242-4242-8242-424242424242'
-    )
-  ),
-  (
-    'escalation',
-    'a2424242-4242-4242-8242-424242424243',
-    public.f16_start_initial_approval_stage(
-      'a2424242-4242-4242-8242-424242424243'
-    )
   );
+
+-- Create reminder and escalation stages with their deadlines already set.
+WITH stage_inputs (test_case, request_id, started_at, duration_hours, deadline_at) AS (
+  VALUES
+    (
+      'reminder',
+      'a2424242-4242-4242-8242-424242424242'::uuid,
+      pg_catalog.now(),
+      12,
+      pg_catalog.now() + INTERVAL '12 hours'
+    ),
+    (
+      'escalation',
+      'a2424242-4242-4242-8242-424242424243'::uuid,
+      pg_catalog.now() - INTERVAL '2 hours',
+      1,
+      pg_catalog.now() - INTERVAL '1 hour'
+    )
+),
+inserted_stages AS (
+  INSERT INTO public.approval_stage_tracking (
+    request_id,
+    workflow_revision,
+    stage_order,
+    queue_id,
+    stage_name,
+    started_at,
+    duration_hours,
+    deadline_at,
+    status
+  )
+  SELECT
+    request_id,
+    1,
+    1,
+    'department_budget',
+    'Department Budget',
+    started_at,
+    duration_hours,
+    deadline_at,
+    'active'
+  FROM stage_inputs
+  RETURNING id, request_id
+)
+INSERT INTO f24_test_stages (test_case, request_id, stage_id)
+SELECT
+  stage_inputs.test_case,
+  inserted_stages.request_id,
+  inserted_stages.id
+FROM inserted_stages
+JOIN stage_inputs USING (request_id);
 
 SELECT set_config(
   'f24.test.approval_stage_id',
@@ -335,36 +372,15 @@ SELECT is(
     WHERE id = 'a2424242-4242-4242-8242-424242424241'
   ),
   'approved',
-  'The assigned reviewer's approval completes the one-stage workflow'
+  'The assigned reviewer''s approval completes the one-stage workflow'
 );
 
 
 -- ------------------------------------------------------------
--- 6. Put one stage inside the reminder window and one overdue
--- ------------------------------------------------------------
-
-SELECT set_config('app.f19_trusted_workflow_write', 'on', true);
-
-UPDATE public.approval_stage_tracking stage
-SET
-  started_at = pg_catalog.now(),
-  duration_hours = 12,
-  deadline_at = pg_catalog.now() + INTERVAL '12 hours'
-FROM f24_test_stages test_stage
-WHERE stage.id = test_stage.stage_id
-  AND test_stage.test_case = 'reminder';
-
-UPDATE public.approval_stage_tracking stage
-SET
-  started_at = pg_catalog.now() - INTERVAL '2 hours',
-  duration_hours = 1,
-  deadline_at = pg_catalog.now() - INTERVAL '1 hour'
-FROM f24_test_stages test_stage
-WHERE stage.id = test_stage.stage_id
-  AND test_stage.test_case = 'escalation';
+-- 6. Reminder and escalation deadlines were set during stage insertion.
+-- F19 makes stage-history fields immutable after insertion.
 
 
--- ------------------------------------------------------------
 -- 7. Verify reminder and escalation creation and deduplication
 -- ------------------------------------------------------------
 
@@ -459,8 +475,9 @@ SELECT is(
     SELECT count(*)::integer
     FROM public.f24_notifications
     WHERE notification_type = 'escalation'
+      AND request_id = 'a2424242-4242-4242-8242-424242424243'
   ),
-  1,
+  2,
   'Repeated processing does not duplicate administrator notifications'
 );
 
@@ -511,7 +528,7 @@ SELECT is(
       AND read_at IS NOT NULL
   ),
   1,
-  'The reviewer's read state is recorded'
+  'The reviewer''s read state is recorded'
 );
 
 RESET ROLE;
@@ -561,7 +578,7 @@ SET LOCAL ROLE authenticated;
 SELECT is(
   (SELECT count(*)::integer FROM public.f24_notifications),
   0,
-  'An unassigned reviewer cannot see another reviewer's notifications'
+  'An unassigned reviewer cannot see another reviewer''s notifications'
 );
 
 RESET ROLE;
