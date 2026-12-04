@@ -11,7 +11,7 @@
 -- to avoid sending duplicate email.
 -- ============================================================
 
-CREATE EXTENSION IF NOT EXISTS pg_net;
+CREATE EXTENSION IF NOT EXISTS pg_net WITH SCHEMA extensions;
 
 DO $f24$
 BEGIN
