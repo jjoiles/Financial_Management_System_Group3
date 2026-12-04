@@ -49,3 +49,11 @@ G. **Post-deploy smoke tests** (below). Excluded: catch-up/backfill of the 5 old
 | F10 (#10) and its 2 subtasks | After C, D, F and check G2/G4. Not before — DB part never ran. |
 | #128 end-to-end | After G1–G3 with a real reviewer. |
 | F11, F12 | Already implemented; demo after F. |
+
+## 6. Update 2026-12-04 22:15 UTC
+- Roles (owner-requested, applied live): 12 accounts are admin; jkayjoyles@gmail.com has no role = regular requester (RLS limits it to its own requests and its own F11 alerts).
+- Step D is therefore done. Demo reviewer: any admin account with an authenticator app enrolled (e.g. jkayjoiles@gmail.com).
+- F10 SQL static check vs live schema: depends only on existing objects (financial_requests, request_status, app_role, has_role). Recipients = admins/reviewers with AAL2 → each new submission creates up to 12 alerts.
+- #127: no change needed (removed in 30911b8).
+- Backup: still not verifiable by the agent; owner must confirm via More → Database → Manage → Settings → Export data (or accept proceeding).
+- Remaining for approval: A (accept F5/F6), B (backup), C (F10 migration), E (recovery key + job), F (publish), G (smoke tests).
