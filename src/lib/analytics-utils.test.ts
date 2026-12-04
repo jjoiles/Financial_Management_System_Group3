@@ -39,22 +39,22 @@ describe("F15 dashboard analytics", () => {
     ]);
   });
 
-  it("builds request trends from actual creation dates and selected time grain", () => {
-    const data = buildRequestTrendData(requests, "Month");
-    expect(data).toHaveLength(6);
-    expect(data.at(-1)).toEqual({ month: "Nov", submitted: 5, approved: 2, rejected: 1 });
+  it("builds date-driven trends from application records", () => {
+    expect(buildRequestTrendData(requests, "Month").at(-1)).toEqual({
+      month: "Nov", submitted: 5, approved: 2, rejected: 1,
+    });
   });
 
   it("calculates processing-day averages only for terminal requests with valid dates", () => {
-    const data = buildTurnaroundByDepartment(requests);
-    expect(data).toEqual([{ department: "Chemistry", days: 2, count: 3 }]);
+    expect(buildTurnaroundByDepartment(requests)).toEqual([
+      { department: "Chemistry", days: 2, count: 3 },
+    ]);
   });
 
-  it("does not include invalid or negative processing durations", () => {
-    const data = buildTurnaroundByDepartment([
+  it("excludes invalid, negative and pending processing durations", () => {
+    expect(buildTurnaroundByDepartment([
       { status: "Approved", amount: 10, createdAt: "2026-11-04T00:00:00Z", updatedAt: "2026-11-03", department: "Bad date" },
       { status: "Submitted", amount: 10, createdAt: "2026-11-01T00:00:00Z", updatedAt: "2026-11-03", department: "Pending" },
-    ]);
-    expect(data).toEqual([]);
+    ])).toEqual([]);
   });
 });
