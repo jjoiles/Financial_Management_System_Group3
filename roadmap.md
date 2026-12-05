@@ -57,4 +57,4 @@ Production enablement is complete. Final two-account AAL2 interface verification
 - [x] Enforce valid transitions, MFA, and no self-review in the live database.
 - [x] Preserve administrator submission, My Requests, notifications, and administrative views.
 - [x] Run focused and full regression tests; verify database persistence and notification generation.
-- [ ] Publish, complete available browser checks, and update verification reports/demo instructions.
+- [x] Publish commit 7ca9bf4; verify public/deployment signals and available browser checks; update reports/demo instructions. Signed-in AAL2 published verification remains manual.

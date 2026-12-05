@@ -26,7 +26,7 @@ Administrator approval controls previously required an active optional approval-
 - New MFA access-state tests: **5 passed**.
 - Focused F9/F10/F11/F12/RBAC/status suite: **138 passed**.
 - Authentication/status/MFA focused suite: **36 passed**.
-- Platform production builds reported **build OK**, latest observed at 2026-12-04 23:59:26 UTC before publication.
+- Platform production builds reported **build OK**, latest observed at 2026-12-05 00:07:12 UTC.
 - Security scanners reported no findings and were current: application MCP, database, and supply chain.
 
 ### Live database and signed-in browser checks
@@ -46,6 +46,13 @@ Using existing administrator `jhazjarret@gmail.com`; no account or role was crea
 - F9 made two successful owner-scoped financial-request reads during a 33-second My Requests observation and displayed “Statuses up to date.” No manual refresh was used.
 - No browser page errors occurred in the successful administrator submission, dual-role, F11, F12, or F9 checks.
 - The existing request FR-2026-950CHZ was not changed by the denied AAL1 attempt. Existing accounts, roles, requests, and teammate features were not removed.
+
+### Published deployment evidence
+
+- Publish requested for commit `7ca9bf4` on main; https://acad-request-hub.lovable.app returned HTTP 200 and the public sign-in page rendered without page errors.
+- The published main asset contains the corrected Set up 2FA / authenticator-setup controls. The published RequestDetailDialog chunk contains Request Status Management, Start Review, and the independent-review safeguard.
+- An unauthenticated POST to `/api/public/f56-recovery` returned HTTP 401, confirming the published recovery endpoint is present and protected.
+- Signed-in published-URL automation was **not completed**: the sandbox's injected session works only on localhost and transferring it to the published origin returned to sign-in. No password or authenticator code was requested or used.
 
 ### Not executed / still manually required
 

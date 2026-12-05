@@ -42,5 +42,6 @@ F10 database objects applied to the live database (migration 0009) after owner b
 ## Final verification update — 2026-12-05 UTC
 - **PASS:** administrator submission and persistence (FR-2026-CFOJU5), My Requests owner search, F11 Submitted alert/read persistence, F10 Submitted generation to 12 distinct recipients, F5 activity, F12 composed controls, F9 automatic polling, self-review UI denial, and AAL1 status-write denial.
 - **PASS:** final full suite, 54 files, 1,578 passed, 12 skipped, 0 failed; platform build OK; current security scanners reported no findings.
+- **PUBLISHED:** commit 7ca9bf4 requested for publication; public site HTTP 200, protected recovery endpoint HTTP 401 without credentials, and deployed assets contain the new status/MFA controls. Signed-in published automation could not transfer the localhost-only sandbox session.
 - **NOT EXECUTED:** successful AAL2 status transitions, F10 reviewer bell/link/read/unread, changed-status F11 alerts, F9 display of those genuine transitions, and requester-only cross-account browser privacy/local-storage inspection.
 - **STATUS:** #128 remains not complete until those manual published-URL steps pass. Use `docs/Final_Demonstration_Verification.md` for the exact two-account recording sequence.
