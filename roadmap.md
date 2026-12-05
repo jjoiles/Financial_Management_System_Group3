@@ -62,6 +62,8 @@ Production enablement is complete. Final two-account AAL2 interface verification
 
 # Administrator self-review and Start Review authentication
 - [x] Allow administrator self-review without extending requester permissions.
-- [ ] Replace the database guard with the narrowly scoped Start Review exemption and explicit self-action audit evidence.
-- [ ] Run regression/security checks and real signed-in persistence checks.
-- [ ] Commit on main, publish, and document exact same-account demo steps.
+- [x] Replace the database guard with the narrowly scoped Start Review exemption and explicit self-action audit evidence.
+- [x] Run full regression/basic security checks and real signed-in self-review, AAL1 denials, F10/F11 persistence and F9/F12 checks.
+- [ ] Verify AAL2 self-approval and live requester-denial checks — available session is AAL1; disposable-account creation was declined.
+- [x] Document exact same-account demo steps and verification limitations.
+- [ ] Publish after mandatory real-account verification — held, not claimed complete.
