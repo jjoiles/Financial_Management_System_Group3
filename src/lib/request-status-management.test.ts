@@ -38,8 +38,8 @@ describe("administrator request status management", () => {
     expect(canManageRequestStatus(["admin"], "admin-1", "requester-1")).toBe(true);
   });
 
-  it("blocks an administrator from reviewing their own request", () => {
-    expect(canManageRequestStatus(["admin"], "admin-1", "admin-1")).toBe(false);
+  it("allows an administrator to review their own request", () => {
+    expect(canManageRequestStatus(["admin"], "admin-1", "admin-1")).toBe(true);
   });
 
   it("does not give regular requesters administrative status controls", () => {
@@ -48,7 +48,15 @@ describe("administrator request status management", () => {
 
   it("keeps administrator requester access separate from review permission", () => {
     expect(canManageRequestStatus(["admin", "requester"], "admin-1", "requester-1")).toBe(true);
-    expect(canManageRequestStatus(["admin", "requester"], "admin-1", "admin-1")).toBe(false);
+    expect(canManageRequestStatus(["admin", "requester"], "admin-1", "admin-1")).toBe(true);
+  });
+
+  it("does not allow requester self-review", () => {
+    expect(canManageRequestStatus(["requester"], "owner", "owner")).toBe(false);
+  });
+
+  it("does not extend self-review to leadership-only accounts", () => {
+    expect(canManageRequestStatus(["leadership"], "owner", "owner")).toBe(false);
   });
 
   it("uses the persisted enum values for concurrency-checked updates", () => {

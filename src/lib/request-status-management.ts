@@ -18,7 +18,7 @@ const actionStatus: Record<RequestStatusAction, DbRow["status"]> = {
   complete: "completed",
 };
 
-/** Administrators retain requester features, but cannot review their own submissions. */
+/** Administrator self-review is allowed; other existing reviewers require another owner. */
 export function canManageRequestStatus(
   roles: readonly UserRole[],
   userId: string | null | undefined,
@@ -27,8 +27,7 @@ export function canManageRequestStatus(
   return Boolean(
     userId &&
     ownerId &&
-    userId !== ownerId &&
-    (roles.includes("admin") || roles.includes("leadership")),
+    (roles.includes("admin") || (roles.includes("leadership") && userId !== ownerId)),
   );
 }
 

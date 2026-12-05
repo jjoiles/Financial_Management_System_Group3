@@ -59,3 +59,9 @@ Production enablement is complete. Final two-account AAL2 interface verification
 - [x] Preserve administrator submission, My Requests, notifications, and administrative views.
 - [x] Run focused and full regression tests; verify database persistence and notification generation.
 - [x] Publish commit 7ca9bf4; verify public/deployment signals and available browser checks; update reports/demo instructions. Signed-in AAL2 published verification remains manual.
+
+# Administrator self-review and Start Review authentication
+- [x] Allow administrator self-review without extending requester permissions.
+- [ ] Replace the database guard with the narrowly scoped Start Review exemption and explicit self-action audit evidence.
+- [ ] Run regression/security checks and real signed-in persistence checks.
+- [ ] Commit on main, publish, and document exact same-account demo steps.

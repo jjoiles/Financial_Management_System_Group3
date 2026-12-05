@@ -238,7 +238,7 @@ export default function RequestDetailDialog({
             </div>
           )}
 
-          {canReview && isOwnRequest && (
+          {canReview && isOwnRequest && !roles.includes("admin") && (
             <p
               role="note"
               className="rounded-xl border border-border bg-muted/40 p-4 text-xs text-muted-foreground"
