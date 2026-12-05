@@ -56,3 +56,8 @@ No authentication, database schema, migrations, policies, generated clients/type
 ## Commit
 
 All seven files are committed together on the F9 branch. The final response supplies the resulting short commit hash; `git log -1 --oneline` identifies the full repository commit without embedding a self-referential hash in this file.
+
+## Final demonstration readiness — 2026-12-05 UTC
+- Signed-in My Requests made two successful owner-scoped financial-request reads during a 33-second observation with no manual refresh and displayed “Statuses up to date.” No page errors occurred.
+- A genuine persisted status change was not executed because the available administrator session was AAL1 and the new mandatory guard denied it. Observe Under Review and Approved automatically with the AAL2 two-account sequence before marking #9 Done.
+- Final full suite: 1,578 passed, 12 skipped, 0 failed. Exact recording steps are in `docs/Final_Demonstration_Verification.md`.

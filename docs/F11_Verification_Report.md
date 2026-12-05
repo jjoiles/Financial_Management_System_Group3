@@ -145,8 +145,13 @@ On a database without the guard, the guard-specific assertions fail (`FAIL: guar
 - Rollback and restoration: the transaction ended with `ROLLBACK`. Afterwards, read-only checks confirmed:
   - the temporary F11 table, trigger function, trigger and the injected-failure constraint were absent;
   - no fixture users, reviewer role row, requests, stages or fixture workflow events remained;
-  - the totals were back exactly at the baseline: 2 auth users, 1 user role, 7 requests, 9 stages and 29 workflow events;
-  - the F19.2 guard was still installed and its trigger still enabled, and the migration history was still 13 migrations, latest `20261119072711`.
+- the totals were back exactly at the baseline: 2 auth users, 1 user role, 7 requests, 9 stages and 29 workflow events;
+- the F19.2 guard was still installed and its trigger still enabled, and the migration history was still 13 migrations, latest `20261119072711`.
+
+## Final demonstration readiness — 2026-12-05 UTC
+- Real administrator-owned request FR-2026-CFOJU5 produced exactly one owner-matched Submitted alert. The signed-in administrator saw it in the bell and marked it read; database inspection confirmed `read_at`.
+- This also verifies that administrator accounts retain requester notifications without a separate role assignment.
+- Under Review and Approved requester alerts still require the manual AAL2 administrator transition sequence. The final suite passed 1,578 tests with 12 skipped and 0 failed. Exact steps are in `docs/Final_Demonstration_Verification.md`.
 - The F11 migrations were not permanently installed, the F19.5.4 migrations (`20261119120100_f19_5_4_1_security_hardening` and `20261119130000_f19_5_4_2_event_provenance`) were not applied, and the hosted database was not touched.
 - Note on numbering: at the time of this run the F19.5.4.1 migration was numbered `20261119120000`. It was later renumbered to `20261119120100` to avoid a version collision with the upstream F21 migration `20261119120000_f21_rbac_backend_authorization`. Its content did not change.
 

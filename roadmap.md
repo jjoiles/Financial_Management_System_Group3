@@ -47,7 +47,14 @@ Verification limits: the existing Requester session returns no backend requests;
 - [x] Implement reviewer alert application code, secure links, read/unread states, and unavailable-table handling; prepare generation/RLS SQL outside executable migration folders.
 - [x] Run focused and full automated tests and inspect automatic checks; do not execute database integration changes.
 - [x] Write the F10 verification report and commit on the current feature branch without merging.
-- [ ] Enable persisted reviewer delivery — blocked pending separate explicit approval to apply reviewed SQL.
-- [ ] Verify real signed-in reviewer delivery/read/link/privacy — blocked by unapplied schema and no existing authorized reviewer; requester session unavailable this turn.
+- [x] Enable persisted reviewer delivery — F10 migration 0009 is live; real submission generated 12 private recipient alerts.
+- [ ] Verify real signed-in reviewer delivery/read/link/privacy — persisted delivery passed; AAL2 reviewer bell/link/read and Under Review transition remain manual.
 
-Blockers: the current main thread still targets the shared production database. The created draft has its own test database according to platform inventory; direct empty-data and draft-source inspection must occur in its own chat. First-step approval permits creation/isolation verification only; no SQL, testing, accounts, roles, records, publishing, acceptance, or merge is authorized until the next approval.
+Production enablement is complete. Final two-account AAL2 interface verification is still required before F10/#128 can be marked Done.
+
+# Final F9/F10/F11/F12 demonstration readiness
+- [x] Restore administrator status controls without requiring unavailable approval-stage data.
+- [x] Enforce valid transitions, MFA, and no self-review in the live database.
+- [x] Preserve administrator submission, My Requests, notifications, and administrative views.
+- [x] Run focused and full regression tests; verify database persistence and notification generation.
+- [ ] Publish, complete available browser checks, and update verification reports/demo instructions.

@@ -71,6 +71,13 @@
       "when": 1796423836406,
       "tag": "0009_f10_reviewer_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796428634646,
+      "tag": "0010_admin_request_status_management",
+      "breakpoints": true
     }
   ]
 }

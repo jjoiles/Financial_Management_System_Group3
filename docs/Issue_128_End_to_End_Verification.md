@@ -38,3 +38,9 @@ Branch: `test/128-end-to-end-verification` (based on `d32bbf2`). Verification/do
 
 ## Production deployment update 2026-12-04
 F10 database objects applied to the live database (migration 0009) after owner backup confirmation; grants/trigger verified by read-only queries. F5/F6 live. #127 fallback removed (30911b8). Remaining: signed-in UI smoke tests on the published app (requester jkayjoyles@gmail.com; admin jkayjoiles@gmail.com with authenticator app). Mark Done only after those pass.
+
+## Final verification update — 2026-12-05 UTC
+- **PASS:** administrator submission and persistence (FR-2026-CFOJU5), My Requests owner search, F11 Submitted alert/read persistence, F10 Submitted generation to 12 distinct recipients, F5 activity, F12 composed controls, F9 automatic polling, self-review UI denial, and AAL1 status-write denial.
+- **PASS:** final full suite, 54 files, 1,578 passed, 12 skipped, 0 failed; platform build OK; current security scanners reported no findings.
+- **NOT EXECUTED:** successful AAL2 status transitions, F10 reviewer bell/link/read/unread, changed-status F11 alerts, F9 display of those genuine transitions, and requester-only cross-account browser privacy/local-storage inspection.
+- **STATUS:** #128 remains not complete until those manual published-URL steps pass. Use `docs/Final_Demonstration_Verification.md` for the exact two-account recording sequence.

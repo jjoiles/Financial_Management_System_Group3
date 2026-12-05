@@ -12,6 +12,7 @@ import {
   Loader2,
   CheckCircle2,
   XCircle,
+  ArrowRight,
 } from "lucide-react";
 
 import StatusBadge from "@/components/StatusBadge";
@@ -33,6 +34,12 @@ import {
   recordApprovalDecision,
   type ApprovalDecision,
 } from "@/lib/workflow/record-approval-decision";
+import { updateFinancialRequestStatus } from "@/lib/request-status-data";
+import {
+  canManageRequestStatus,
+  getDirectStatusActions,
+  type RequestStatusAction,
+} from "@/lib/request-status-management";
 
 type RequestDetailDialogProps = {
   request: EnrichedRequest | null;
@@ -45,10 +52,10 @@ export default function RequestDetailDialog({
   onClose,
   onDecisionRecorded,
 }: RequestDetailDialogProps) {
-  const { roles } = useAuth();
+  const { roles, user } = useAuth();
 
   const [comment, setComment] = useState("");
-  const [submitting, setSubmitting] = useState<ApprovalDecision | null>(null);
+  const [submitting, setSubmitting] = useState<RequestStatusAction | null>(null);
 
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
@@ -56,12 +63,13 @@ export default function RequestDetailDialog({
   } | null>(null);
 
   const canReview = roles.includes("admin") || roles.includes("leadership");
+  const isOwnRequest = !!request && !!user && request.userId === user.id;
+  const canManage = !!request && canManageRequestStatus(roles, user?.id, request.userId);
+  const directActions =
+    request && canManage ? getDirectStatusActions(request.status, !!request.activeStage) : [];
 
   const canDecide =
-    !!request &&
-    canReview &&
-    !!request.activeStage &&
-    (request.status === "Submitted" || request.status === "Under Review");
+    !!request && canManage && !!request.activeStage && request.status === "Under Review";
 
   const handleDecision = async (decision: ApprovalDecision) => {
     if (!request || !request.activeStage || !canDecide || submitting) {
@@ -121,6 +129,49 @@ export default function RequestDetailDialog({
         type: "error",
         message:
           "Your decision was recorded, but the request list could not refresh. Please reload the page.",
+      });
+    }
+  };
+
+  const handleStatusAction = async (action: RequestStatusAction) => {
+    if (!request || !canManage || !directActions.includes(action) || submitting) return;
+
+    setSubmitting(action);
+    setFeedback(null);
+    try {
+      await updateFinancialRequestStatus({
+        requestId: request.uuid,
+        currentStatus: request.status,
+        action,
+      });
+      setFeedback({
+        type: "success",
+        message:
+          action === "start_review"
+            ? "Request moved to Under Review."
+            : action === "complete"
+              ? "Request marked Completed."
+              : action === "approve"
+                ? "Request approved successfully."
+                : "Request rejected successfully.",
+      });
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message: error instanceof Error ? error.message : "Unable to update request status.",
+      });
+      setSubmitting(null);
+      return;
+    }
+
+    setSubmitting(null);
+    try {
+      await onDecisionRecorded?.();
+    } catch {
+      setFeedback({
+        type: "error",
+        message:
+          "The status was saved, but the request list could not refresh. Please reload the page.",
       });
     }
   };
@@ -187,6 +238,107 @@ export default function RequestDetailDialog({
             </div>
           )}
 
+          {canReview && isOwnRequest && (
+            <p
+              role="note"
+              className="rounded-xl border border-border bg-muted/40 p-4 text-xs text-muted-foreground"
+            >
+              You submitted this request. Another administrator must review and change its status.
+            </p>
+          )}
+
+          {/* Persistent workflow controls when no optional stage decision is required. */}
+          {directActions.length > 0 && (
+            <section className="space-y-4 rounded-xl border border-primary/20 bg-primary/5 p-4">
+              <div>
+                <h3 className="text-sm font-semibold text-foreground">Request Status Management</h3>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Changes are saved immediately and trigger requester updates and automatic
+                  tracking.
+                </p>
+              </div>
+
+              <div className="flex flex-col gap-2 sm:flex-row">
+                {directActions.includes("start_review") && (
+                  <button
+                    type="button"
+                    onClick={() => void handleStatusAction("start_review")}
+                    disabled={submitting !== null}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {submitting === "start_review" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <ArrowRight className="h-4 w-4" />
+                    )}
+                    {submitting === "start_review" ? "Starting review..." : "Start Review"}
+                  </button>
+                )}
+
+                {directActions.includes("approve") && (
+                  <button
+                    type="button"
+                    onClick={() => void handleStatusAction("approve")}
+                    disabled={submitting !== null}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-success px-4 py-3 text-sm font-semibold text-success-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {submitting === "approve" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4" />
+                    )}
+                    {submitting === "approve" ? "Approving..." : "Approve Request"}
+                  </button>
+                )}
+
+                {directActions.includes("reject") && (
+                  <button
+                    type="button"
+                    onClick={() => void handleStatusAction("reject")}
+                    disabled={submitting !== null}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-destructive bg-background px-4 py-3 text-sm font-semibold text-destructive hover:bg-destructive/10 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {submitting === "reject" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <XCircle className="h-4 w-4" />
+                    )}
+                    {submitting === "reject" ? "Rejecting..." : "Reject Request"}
+                  </button>
+                )}
+
+                {directActions.includes("complete") && (
+                  <button
+                    type="button"
+                    onClick={() => void handleStatusAction("complete")}
+                    disabled={submitting !== null}
+                    className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {submitting === "complete" ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4" />
+                    )}
+                    {submitting === "complete" ? "Completing..." : "Mark Completed"}
+                  </button>
+                )}
+              </div>
+
+              {feedback && (
+                <div
+                  role="alert"
+                  className={`rounded-lg p-3 text-xs ${
+                    feedback.type === "success"
+                      ? "bg-success/10 text-success"
+                      : "bg-destructive/10 text-destructive"
+                  }`}
+                >
+                  {feedback.message}
+                </div>
+              )}
+            </section>
+          )}
+
           {/* Approval Decision Controls */}
           {canDecide && (
             <section className="space-y-4 rounded-xl border border-primary/20 bg-primary/5 p-4">
@@ -227,7 +379,7 @@ export default function RequestDetailDialog({
                   type="button"
                   onClick={() => void handleDecision("approve")}
                   disabled={submitting !== null}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-success px-4 py-3 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-success px-4 py-3 text-sm font-semibold text-success-foreground hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting === "approve" ? (
                     <Loader2 className="h-4 w-4 animate-spin" />

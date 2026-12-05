@@ -73,6 +73,11 @@ The results above are the original record, including the five hosted read-only S
 - Script: the unmodified `verification/f12-security.sql`, run as `postgres`.
 - Variant A, all 16 `supabase/migrations` files in version order (through `20261119120000_f21_rbac_backend_authorization`, `20261119120100_f19_5_4_1_security_hardening` and `20261119130000_f19_5_4_2_event_provenance`): **5/5 passed**.
 - Variant B, the same database after also applying `drizzle/migrations/0000_f12_restore_self_scoped_authorization_helpers`, `0001` and `0002` in journal order: **5/5 passed**.
+
+## Final signed-in verification — 2026-12-05 UTC
+- An administrator combined request-number search (`FR-2026-CFOJU5`), Submitted status, Department funding, and Amount High to Low. The page displayed exactly one matching request.
+- My Requests search by the same request number returned one owner-matched card with correct counts.
+- The status-management correction did not change F12 modules or export behavior. Final full suite: 1,578 passed, 12 skipped, 0 failed. #12 can be marked Done.
 - The five checks, passed in both variants: authenticated can execute role checks; authenticated can execute reviewer checks; anonymous cannot execute role checks; anonymous cannot execute reviewer checks; request and role tables retain row-level security.
 
 In Variant A the F12 drizzle migration was not applied, yet authenticated execution was allowed. This suggests a `supabase/migrations` file, probably upstream F21, now grants it. That is an inference; no run isolated which migration grants it. These runs check grants and RLS settings on a fresh schema; they do not show the hosted backend's current state.

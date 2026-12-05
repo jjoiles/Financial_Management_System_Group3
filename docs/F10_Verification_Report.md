@@ -105,3 +105,9 @@ No existing production data/permissions, account assignments or configuration we
 
 ## Production deployment update 2026-12-04
 F10 database objects applied to the live database (migration 0009) after owner backup confirmation; grants/trigger verified by read-only queries. F5/F6 live. #127 fallback removed (30911b8). Remaining: signed-in UI smoke tests on the published app (requester jkayjoyles@gmail.com; admin jkayjoiles@gmail.com with authenticator app). Mark Done only after those pass.
+
+## Final demonstration readiness — 2026-12-05 UTC
+- A real administrator submission, FR-2026-CFOJU5, generated one Submitted event with outcome `delivered`, 12 recipient alerts, and exactly 12 distinct recipients. This is persisted F10 generation evidence.
+- The available administrator browser session was AAL1. The new status guard correctly denied its Start Review attempt; no existing request changed.
+- AAL2 reviewer bell visibility, secure link, read/unread persistence, and Under Review event generation remain manual published-URL requirements. F10 and both verification subtasks must not be marked Done until those steps pass.
+- Full suite after the status/MFA corrections: 1,578 passed, 12 skipped, 0 failed across 54 files. See `docs/Final_Demonstration_Verification.md` for the exact recording sequence.
