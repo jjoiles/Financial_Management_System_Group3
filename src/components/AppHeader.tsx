@@ -1,20 +1,23 @@
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useAppContext } from "@/lib/app-context";
 import { useAuth } from "@/lib/auth-context";
 import { type UserRole } from "@/lib/mock-data";
 import { ChevronDown, LogOut, Menu, ShieldCheck, User } from "lucide-react";
 import RequesterNotifications from "@/components/RequesterNotifications";
 import { getMfaPresentation } from "@/lib/mfa-access";
+import { getAvailablePortalViews } from "@/lib/portal-views";
+import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export default function AppHeader() {
   const { role, setRole } = useAppContext();
   const { profile, user, signOut, roles: availableRoles, mfaVerified, hasTotpFactor } = useAuth();
-  const [showRole, setShowRole] = useState(false);
+  const navigate = useNavigate();
+  const availableViews = getAvailablePortalViews(availableRoles);
   const mfa = getMfaPresentation(mfaVerified, hasTotpFactor);
 
   const roleOptions: { value: UserRole; label: string }[] = [
-    { value: "requester", label: "Faculty / Staff" },
+    { value: "requester", label: "Requester" },
     { value: "admin", label: "Admin / Reviewer" },
     { value: "leadership", label: "Leadership" },
   ];
@@ -29,10 +32,10 @@ export default function AppHeader() {
           <Menu className="h-4 w-4" />
         </button>
         <div className="min-w-0">
-          <h2 className="text-lg font-semibold font-[family-name:var(--font-display)] text-foreground">
+          <h2 className="text-sm font-semibold font-[family-name:var(--font-display)] text-foreground sm:text-lg">
             Financial Request Management
           </h2>
-          <p className="hidden text-xs text-muted-foreground sm:block">
+          <p className="hidden text-xs text-muted-foreground md:block">
             {profile?.department ?? "University Administration"} · {mfa.detail}
           </p>
         </div>
@@ -52,40 +55,29 @@ export default function AppHeader() {
           {mfa.label}
         </Link>
         {/* Role Switcher */}
-        <div className="relative">
-          <button
-            onClick={() => {
-              setShowRole(!showRole);
-            }}
-            className="flex items-center gap-2 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            <User className="h-3.5 w-3.5 text-muted-foreground" />
-            <span className="capitalize">{role}</span>
-            <ChevronDown className="h-3 w-3 text-muted-foreground" />
-          </button>
-          {showRole && (
-            <div className="absolute right-0 top-full mt-1 w-48 rounded-lg border border-border bg-card p-1 shadow-lg">
-              {roleOptions
-                .filter((r) => availableRoles.includes(r.value))
-                .map((r) => (
-                  <button
-                    key={r.value}
-                    onClick={() => {
-                      setRole(r.value);
-                      setShowRole(false);
-                    }}
-                    className={`flex w-full items-center gap-2 rounded-md px-3 py-2 text-xs transition-colors ${
-                      role === r.value
-                        ? "bg-primary/10 text-primary font-medium"
-                        : "text-foreground hover:bg-accent"
-                    }`}
-                  >
-                    {r.label}
-                  </button>
-                ))}
-            </div>
-          )}
-        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" size="sm" aria-label="Switch workspace view" className="shrink-0">
+              <User className="h-3.5 w-3.5 text-muted-foreground" />
+              <span className="capitalize">{role}</span>
+              <ChevronDown className="h-3 w-3 text-muted-foreground" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-48">
+            {roleOptions.filter((option) => availableViews.includes(option.value)).map((option) => (
+              <DropdownMenuItem
+                key={option.value}
+                onSelect={() => {
+                  setRole(option.value);
+                  void navigate({ to: option.value === "requester" ? "/tracking" : "/" });
+                }}
+                className={role === option.value ? "bg-primary/10 font-medium text-primary" : ""}
+              >
+                {option.label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         <RequesterNotifications />
 

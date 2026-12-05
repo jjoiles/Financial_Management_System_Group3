@@ -53,6 +53,7 @@ Verification limits: the existing Requester session returns no backend requests;
 Production enablement is complete. Final two-account AAL2 interface verification is still required before F10/#128 can be marked Done.
 
 # Final F9/F10/F11/F12 demonstration readiness
+- [x] Allow administrator accounts to switch to requester view without changing roles; 69 focused tests passed and signed-in desktop/narrow-screen switch and return verified.
 - [x] Restore administrator status controls without requiring unavailable approval-stage data.
 - [x] Enforce valid transitions, MFA, and no self-review in the live database.
 - [x] Preserve administrator submission, My Requests, notifications, and administrative views.
