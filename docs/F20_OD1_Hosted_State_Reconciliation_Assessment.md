@@ -1,7 +1,7 @@
 # F20 OD-1: Hosted-State and Migration Reconciliation Assessment (2026-12-12)
 
-**Status:** Assessment record only. It supplements, and does not replace or amend, the owner-approved OD-1 decision recorded in `docs/F20_Event_Ordering_Design.md` (section 12, OD-1 row; section 13, prerequisite 14). It makes no owner decision, approves no migration disposition, and authorizes no implementation, migration, SQL, database change, hosted change, test, verification run or deployment.
-**Date of hosted observations:** 2026-12-12. The project owner manually ran read-only queries Q0 to Q10 in Lovable SQL Editor and supplied the results. The owner subsequently ran, in the same way, the detailed policy queries Q4a–Q4c and Q5a–Q5e, a follow-up read-only query on `supabase_migrations.schema_migrations`, and a final read-only content comparison on the same table (section 3.1.1), and supplied those results; their execution date is not recorded in the supplied results. Claude did not access the hosted database or execute SQL.
+**Status:** Assessment record only. It supplements, and does not replace or amend, the owner-approved OD-1 decision recorded in `docs/F20_Event_Ordering_Design.md` (section 12, OD-1 row; section 13, prerequisite 14). It makes no owner decision of its own. Apart from recording the two owner-confirmed baseline decisions in section 6.1, it approves no migration disposition, and it authorizes no implementation, migration, SQL, database change, hosted change, test, verification run or deployment.
+**Date of hosted observations:** 2026-12-12. The project owner manually ran read-only queries Q0 to Q10 in Lovable SQL Editor and supplied the results. The owner subsequently ran, in the same way, the detailed policy queries Q4a–Q4c and Q5a–Q5e, a follow-up read-only query on `supabase_migrations.schema_migrations`, a final read-only content comparison on the same table (section 3.1.1), and a read-only hash comparison on `drizzle.__drizzle_migrations` (section 3.1.2), and supplied those results; their execution date is not recorded in the supplied results. Claude did not access the hosted database or execute SQL.
 **Repository basis:** working tree of branch `docs/f20-audit-design-records` as inspected on 2026-12-12 (`drizzle/migrations`, `drizzle/migrations/meta/_journal.json`, `drizzle.config.ts`, `supabase/migrations`, `src/`).
 **Relationship to OD-1:** OD-1 remains as recorded. Drizzle/Lovable (`drizzle/migrations`, configured in `drizzle.config.ts`) remains the authoritative migration path for F20 deployment design. Explicit reconciliation of the two histories remains a prerequisite before implementation. The FU70 baseline row remains a disposable-verification baseline only. Prerequisite 14 is unchanged. The two migration histories remain **unreconciled**.
 
@@ -9,7 +9,7 @@ Labels used throughout:
 
 | Label | Meaning |
 |---|---|
-| **H** | Owner-supplied hosted observation: Q0 to Q10, manually executed by the project owner in Lovable SQL Editor on 2026-12-12; the follow-up read-only queries Q4a–Q4c, Q5a–Q5e, the `schema_migrations` follow-up and the final `schema_migrations` content comparison, also run manually by the owner; or an earlier owner-supplied read-only observation where stated. These are catalog observations, not runtime tests. Not independently obtained by Claude |
+| **H** | Owner-supplied hosted observation: Q0 to Q10, manually executed by the project owner in Lovable SQL Editor on 2026-12-12; the follow-up read-only queries Q4a–Q4c, Q5a–Q5e, the `schema_migrations` follow-up, the final `schema_migrations` content comparison and the `__drizzle_migrations` hash comparison, also run manually by the owner; or an earlier owner-supplied read-only observation where stated. These are catalog observations, not runtime tests. Not independently obtained by Claude |
 | **R** | Repository evidence: migration files, hashes, journal entries, trigger definitions, application call sites and other locally inspected repository facts |
 | **A** | Previously approved owner decision, with its original scope |
 | **I** | Inference: an interpretation not directly established by the hosted query results |
@@ -22,7 +22,7 @@ Labels used throughout:
 
 - The hosted public schema contains the inspected baseline relations and objects attributable to portions of the Drizzle 0000–0011 migration history. The Q0–Q10 results do not establish that every migration-defined object or effect is present, or that the hosted migration files match the repository files byte-for-byte.
 - No F16, W5, W6, F19 guard or provenance, F21, F22, F4, F24, F20 attachment-function or D340 objects were found under the inspected names and patterns.
-- The 12 Drizzle history rows align by timestamp with repository journal entries `0000`–`0011`.
+- Each of the 12 hosted Drizzle history rows (IDs 1–12) records a `hash` equal to the raw-file SHA-256 of the corresponding repository migration `0000`–`0011` and a `created_at` equal to that migration's journal `when`. All twelve were compared individually, with no mismatch, missing value or duplicate. Under the standard Drizzle SHA-256 convention, which is not verified from the project's own runner, this strongly establishes that the hosted history records the repository migrations `0000`–`0011` as applied. The tracking table stores hashes, not SQL text (section 3.1.2).
 - The hosted body hashes of `has_role`, `is_admin_or_reviewer` and `guard_financial_request_status` match the **Drizzle** definitions, not the Supabase baseline or F21 versions.
 - The Drizzle status guard is present, attached and enabled.
 - The legacy F6 inline-linking trigger is present, attached and enabled.
@@ -32,7 +32,8 @@ Labels used throughout:
 **What they do not establish:**
 
 - That the hosted database is reconciled. The migration histories remain unreconciled.
-- That the Drizzle history rows correspond byte-for-byte to the repository files. Exact hash comparison is outstanding.
+- That the current hosted objects all reflect the recorded Drizzle migrations. Matching history hashes show what the history recorded as applied, not the current definition of every migration-defined object (section 3.1.2).
+- The complete hosted SQL of any Drizzle migration. The Drizzle tracking table stores hashes, not SQL text, and no hosted Drizzle SQL was retrieved or compared.
 - That every migration effect remains intact.
 - The exact source version of F10/F11 and other un-hashed functions.
 - Effective row access where RLS applies.
@@ -54,7 +55,7 @@ Labels used throughout:
 
 | Class | Content |
 |---|---|
-| **H** | Q0–Q10, manually executed by the project owner as read-only queries on 2026-12-12; the follow-up read-only queries Q4a–Q4c, Q5a–Q5e, the `schema_migrations` follow-up and the final `schema_migrations` content comparison, also run manually by the owner. Claude did not access the hosted database. Earlier owner-supplied read-only observations used below are marked as such and are outside these queries |
+| **H** | Q0–Q10, manually executed by the project owner as read-only queries on 2026-12-12; the follow-up read-only queries Q4a–Q4c, Q5a–Q5e, the `schema_migrations` follow-up, the final `schema_migrations` content comparison and the `__drizzle_migrations` hash comparison (section 3.1.2), also run manually by the owner. Claude did not access the hosted database. Earlier owner-supplied read-only observations used below are marked as such and are outside these queries |
 | **R** | Drizzle journal entries 0–11 and their `when` values (`drizzle/migrations/meta/_journal.json`); SHA-256 of the repository migration files (section 3.1); search_path clauses (`drizzle/migrations/0009_f10_reviewer_notifications.sql:2,67,111,139`; `0010_admin_request_status_management.sql:5`; `0011_admin_self_review_start_review.sql:3,36`; `0001_f11_requester_status_notifications.sql:22`); baseline policies (`supabase/migrations/20260428002922_0ba291ef-6600-4926-9100-0a908f77852c.sql:117-218`); second baseline file revokes (`supabase/migrations/20260428002943_7cb0ab01-fa14-4d47-9196-418887c715a6.sql:1-7`); `0000_f12_restore_self_scoped_authorization_helpers.sql:30-33` grants; `0005_f6_activity_privacy_exact_dismissal_and_symmetric_audit.sql:12-26` restrictive policies; function body hashes (section 3.3); application RPC call sites (`src/lib/workflow/initialize-workflow.ts:165,250`; `src/lib/workflow/run-initialize-workflow.ts:76-78`; `src/lib/workflow/record-approval-decision.ts:49`); F56 route (`src/routes/api/public/f56-recovery.ts:22-29`) |
 | **A** | OD-1; OD-2 Q1, Q2 and the initiation guarantee; OD-4 Decisions 1–3; U11 clarifications; LD-1; D340 and provenance clarifications; U13 RA-1 to RA-9; U22. Preserved as recorded in `docs/F20_Event_Ordering_Design.md`, `docs/F20_4D_Serialization_Design.md` and related records; none authorizes implementation |
 | **I** | Marked inline |
@@ -65,10 +66,9 @@ Labels used throughout:
 ### 3.1 Q0, Q0a, Q0b: version and migration history
 
 - (H) PostgreSQL 17.6. Both `drizzle.__drizzle_migrations` and `supabase_migrations.schema_migrations` exist.
-- (H) Drizzle history: 12 rows, IDs 1–12, each with a SHA-256 hash and millisecond `created_at`. IDs 1–3 fall around `1794977880135`–`1794982444411`; IDs 4–12 around `1796417636464`–`1796430998199`.
+- (H) Drizzle history: 12 rows, IDs 1–12, each with a SHA-256 hash and millisecond `created_at`. Q0 supplied approximate ranges only. The exact values were supplied in the subsequent hash comparison (section 3.1.2).
 - (R) Journal `when` values: idx 0 `1794977880135`, idx 1 `1794982082066`, idx 2 `1794982444411`; idx 3 `1796417636464` through idx 11 `1796430998199`.
-- (I) The supplied timestamp ranges align with these values, consistent with the rows corresponding to `0000`–`0011`. This alignment does **not** prove byte-for-byte equality of migration content, and does not prove that every migration effect remains intact. Recorded history is distinct from verified object definitions.
-- (U) **Exact hash comparison is outstanding.** No hosted SHA-256 value has been compared with any repository file. That Drizzle records a SHA-256 of each migration file's SQL text is from knowledge of drizzle-kit, not verified here. Repository values for comparison (R):
+- (H, R) **`0000`–`0011`: hash comparison closed.** Each hosted row `id = n` matches journal entry `idx = n − 1` exactly in both `hash` (raw-file SHA-256) and `created_at` (`when`), individually verified for all twelve rows (section 3.1.2). That Drizzle records a SHA-256 of each migration file's SQL text is from knowledge of drizzle-kit, not verified from the project's own runner implementation. Recorded history is distinct from verified object definitions: the match does not prove that every migration effect remains intact. Repository values (R):
 
 | Migration | SHA-256 of repository file |
 |---|---|
@@ -149,6 +149,71 @@ Both rows returned exactly one `statements` array element. The comparison hashes
 - `created_by` identifies the recorded creator value. It does not identify the exact source file or the mechanism by which each version was assigned.
 - A rename or copy within the repository is contradicted by Git history. Whether the version was assigned before the file was named, and whether the rows were written by platform tooling or otherwise, remain unproven.
 - **Scope.** This establishes what the two history rows recorded. It does not establish that the current hosted objects still reflect that SQL; the catalog shows later changes (for example, the helper functions now match Drizzle `0000`). It does not reconcile the Supabase and Drizzle migration histories.
+
+#### 3.1.2 Drizzle migration-history hash comparison (`0000`–`0011`)
+
+**Repository evidence for `0000` (R).**
+
+| Property | Value |
+|---|---|
+| File | `drizzle/migrations/0000_f12_restore_self_scoped_authorization_helpers.sql` |
+| Byte length | 1,111 |
+| SHA-256 | `14b522dffed0cc52b44e1ecba352b75d1e5378aa3b75809703251f111ba87881` |
+| MD5 | `b5cdf98b5415627732d940e4d83c81c8` |
+| Characteristics | ASCII only; no byte-order mark; no carriage returns; no trailing newline; no `--> statement-breakpoint` markers |
+| History | Single commit `8dadb0d` (2026-11-18, `gpt-engineer-app[bot]`); unchanged in the working tree |
+| Journal | `idx` 0, `when` `1794977880135` |
+
+`drizzle.config.ts` sets no custom migrations table or schema. The Drizzle migrator package is not installed in the working tree, so the tracking behaviour cannot be verified from repository code.
+
+**Hosted query (H).** The owner ran the following query manually in Lovable SQL Editor:
+
+```sql
+BEGIN; SET TRANSACTION READ ONLY;
+SELECT to_jsonb(m) AS row_data,
+       EXISTS (SELECT 1 FROM jsonb_each_text(to_jsonb(m)) e
+               WHERE e.value = '14b522dffed0cc52b44e1ecba352b75d1e5378aa3b75809703251f111ba87881') AS has_repo_0000_sha256,
+       EXISTS (SELECT 1 FROM jsonb_each_text(to_jsonb(m)) e
+               WHERE e.value = '1794977880135') AS has_journal_idx0_when
+FROM drizzle.__drizzle_migrations m;
+ROLLBACK;
+```
+
+The query returns each row whole through `to_jsonb`, so it assumes no column names beyond the table confirmed by Q0.
+
+**Result (H).** Twelve rows were returned, IDs 1–12, each with exactly the columns `id`, `hash` and `created_at`. No column holds SQL text. Row `id = 1` returned `has_repo_0000_sha256 = true` and `has_journal_idx0_when = true`. Rows 2–12 returned false for both flags, as expected, because each records a different migration.
+
+**Twelve-row comparison (H, R).** The owner-supplied `id`, `created_at` and `hash` of every row were compared individually with `drizzle/migrations/meta/_journal.json` and with the raw-file SHA-256 of each of the twelve files under `drizzle/migrations/`:
+
+| Hosted `id` | Hosted `created_at` | Journal `idx` | Journal tag | Journal `when` | Hosted `hash` | Repository SHA-256 | Hash match | Timestamp match |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `1794977880135` | 0 | `0000_f12_restore_self_scoped_authorization_helpers` | `1794977880135` | `14b522dffed0cc52b44e1ecba352b75d1e5378aa3b75809703251f111ba87881` | `14b522dffed0cc52b44e1ecba352b75d1e5378aa3b75809703251f111ba87881` | yes | yes |
+| 2 | `1794982082066` | 1 | `0001_f11_requester_status_notifications` | `1794982082066` | `596da9d656a1ce418c81751ba998b65390fd837dc01126c407954cee43ac779c` | `596da9d656a1ce418c81751ba998b65390fd837dc01126c407954cee43ac779c` | yes | yes |
+| 3 | `1794982444411` | 2 | `0002_f11_restrict_notification_grants` | `1794982444411` | `cfb1c5f39a1dd0352dc002651ba03f31c6ba32647755ac0e6f3e2d798324b3e9` | `cfb1c5f39a1dd0352dc002651ba03f31c6ba32647755ac0e6f3e2d798324b3e9` | yes | yes |
+| 4 | `1796417636464` | 3 | `0003_f5_f6_logging_and_linking` | `1796417636464` | `c5504bc26548294744f7b10e03264898b2faddd4135381ae77ff2a525940b3a2` | `c5504bc26548294744f7b10e03264898b2faddd4135381ae77ff2a525940b3a2` | yes | yes |
+| 5 | `1796417643000` | 4 | `0004_f6_revoke_anonymous_links` | `1796417643000` | `8927f84afb8f1f8f5b20f376c681b274dbc3f8b52ba51c64b4ca7b7713204cf4` | `8927f84afb8f1f8f5b20f376c681b274dbc3f8b52ba51c64b4ca7b7713204cf4` | yes | yes |
+| 6 | `1796417655620` | 5 | `0005_f6_activity_privacy_exact_dismissal_and_symmetric_audit` | `1796417655620` | `aa0424b91ca4f5e1c0600440fdddaf93e13839727713340e979de5ca86abfd3b` | `aa0424b91ca4f5e1c0600440fdddaf93e13839727713340e979de5ca86abfd3b` | yes | yes |
+| 7 | `1796417689383` | 6 | `0006_f5_durable_audit_evidence_and_protected_retry` | `1796417689383` | `174dedfd504b24dc249b8f8b97786b01b0f1352683c6906417e20e9aaf609150` | `174dedfd504b24dc249b8f8b97786b01b0f1352683c6906417e20e9aaf609150` | yes | yes |
+| 8 | `1796417710441` | 7 | `0007_f6_durable_post_commit_link_jobs` | `1796417710441` | `b1f9a341b3c2c7c0f10885cbd863d276aaf63f451e58bae851ba35e95292ca71` | `b1f9a341b3c2c7c0f10885cbd863d276aaf63f451e58bae851ba35e95292ca71` | yes | yes |
+| 9 | `1796417717881` | 8 | `0008_f5_fail_closed_durable_capture_errors` | `1796417717881` | `8c9ac28998d41c894384985b804e86a029d2fb0087e57fbb5adf9f54383f7bb5` | `8c9ac28998d41c894384985b804e86a029d2fb0087e57fbb5adf9f54383f7bb5` | yes | yes |
+| 10 | `1796423836406` | 9 | `0009_f10_reviewer_notifications` | `1796423836406` | `0d1a0af9b46b7ed1d5f91a62ee3237ee71bca629dcfbd929718b1aec059c9462` | `0d1a0af9b46b7ed1d5f91a62ee3237ee71bca629dcfbd929718b1aec059c9462` | yes | yes |
+| 11 | `1796428634646` | 10 | `0010_admin_request_status_management` | `1796428634646` | `7da5fa077ad5c41508c378f798a58c678d308d7e7109131a45f6c9700c7b7c5a` | `7da5fa077ad5c41508c378f798a58c678d308d7e7109131a45f6c9700c7b7c5a` | yes | yes |
+| 12 | `1796430998199` | 11 | `0011_admin_self_review_start_review` | `1796430998199` | `c2f82bd3948dc7ec4dc8988202727d99e2efdacc9c59d04eb9f439e4ae6c3608` | `c2f82bd3948dc7ec4dc8988202727d99e2efdacc9c59d04eb9f439e4ae6c3608` | yes | yes |
+
+Completeness checks (R):
+- The repository holds exactly twelve `.sql` files, and they are the twelve journal tags.
+- Journal `idx` values run 0–11 with no gap. Hosted IDs run 1–12 with no gap.
+- All twelve hosted hashes are distinct, and each repository hash appears in exactly one hosted row.
+- All twelve files are ASCII only with no carriage returns, so encoding or line endings cannot account for a difference.
+- No mismatch, missing value or ambiguity was found.
+
+**Conclusion.**
+
+- **Match.** Each hosted row `id = n` records a `hash` equal to the raw-file SHA-256 of repository migration `idx = n − 1` and a `created_at` equal to that migration's journal `when`. This holds individually for all twelve migrations `0000`–`0011`.
+- **Interpretation.** (I) Under the standard Drizzle convention, the migrator records the SHA-256 of the migration file's SQL text as `hash` and the journal `when` as `created_at`. That convention is from knowledge of drizzle-orm and is not verified from the project's own runner implementation. Under it, the evidence establishes matching recorded hashes. That strongly establishes that the hosted migration history records the repository migrations `0000`–`0011` as applied, in journal order.
+- **Qualification.** The tracking table stores hashes, not the complete SQL text. The complete hosted SQL of no Drizzle migration was retrieved or compared. Equality rests on a SHA-256 match, a strong practical check rather than a mathematical proof against hash collisions. The rows show what the history recorded as applied. They do not establish that the current hosted objects all reflect those files: later DDL outside the tracked history, or objects not yet compared by definition, would not be visible in these rows. Object-level evidence remains as recorded in sections 3.2–3.9, where several function versions are still not established (section 3.3).
+- **Independent support for the expected `0000` effects.** The hosted body hashes of `has_role` and `is_admin_or_reviewer` match the `0000` definitions (section 3.3). Q9 shows EXECUTE on both helpers held by `authenticated` and `service_role` and not by PUBLIC or `anon`, consistent with `0000:30-33`. The `service_role` grant comes from neither migration history (I: platform default privileges). These are current-state catalog observations, consistent with the `0000` effects; on their own they would not establish full-file equality.
+- **Scope.** This closes the hosted Drizzle migration-history hash-comparison gap for `0000`–`0011`. It does not reconcile the Supabase and Drizzle migration histories, does not verify the current definition of every migration-defined object, and does not approve any section 4 disposition.
 
 ### 3.2 Q1: tables
 
@@ -327,13 +392,13 @@ Earlier owner-supplied read-only results (H, December 2026), used in sections 5 
 
 ## 4. Migration-history reconciliation matrix
 
-**All dispositions in this table are proposals for owner review only. None is approved.**
+**Apart from the two owner-confirmed baseline decisions recorded in section 6.1, all dispositions in this table are proposals for owner review only. None is approved.**
 
 | Object / feature | Path / evidence (R) | Hosted (H) | Material difference | Proposed category |
 |---|---|---|---|---|
-| Baseline tables, `update_updated_at_column`, baseline and storage policies | S `20260428002922…`, `…002943` | Tables present; baseline policy expressions live on `profiles`, `user_roles`, `financial_requests`, `request_attachments`, permissive `workflow_events` and `storage.objects`; private bucket present; tracking versions differ from filenames; recorded SQL content matches the files by byte length and MD5 (version assignment unknown) | Drizzle depends on, but does not create, the baseline | **Retain**, with an explicit Drizzle-path baseline record |
+| Baseline tables, `update_updated_at_column`, baseline and storage policies | S `20260428002922…`, `…002943` | Tables present; baseline policy expressions live on `profiles`, `user_roles`, `financial_requests`, `request_attachments`, permissive `workflow_events` and `storage.objects`; private bucket present; tracking versions differ from filenames; recorded SQL content matches the files by byte length and MD5 (version assignment unknown) | Drizzle depends on, but does not create, the baseline | **Owner-confirmed (section 6.1):** `…002922` retained unchanged as the canonical historical definition of the foundational schema, with hosted objects not recreated or replayed; `…002943` retained unchanged in Git as historical evidence and excluded from the fresh-environment execution baseline. **Proposed, not approved:** the explicit Drizzle-path baseline record and the remaining baseline reconciliation |
 | F16 policy fixes | S `20261114011621`, `20261114012543` | Not applied: baseline expressions live; F16 split `user_roles` policies absent; no policy depends on an `f16_*` helper | F16 helper intent overlaps Drizzle `0000` | **Retire or redesign** |
-| `has_role` / `is_admin_or_reviewer` | S baseline; S F21 `20261119120000…:13-60`; D `0000` | D `0000` bodies | Equivalent self-scoped intent; different text and grants | **Retain D**; **retire S F21** |
+| `has_role` / `is_admin_or_reviewer` | S baseline; S F21 `20261119120000…:13-60`; D `0000` | D `0000` bodies; Drizzle history row 1 records the repository `0000` file by SHA-256 (section 3.1.2) | Equivalent self-scoped intent; different text and grants | **Retain D**; **retire S F21** |
 | F16 approval stages | S `20261113160000`–`20261203200000` | Absent under inspected names | Called by application code | **Port or redesign** |
 | W5 claim | S `20261119030549…:290-527` | Absent under inspected names | Called by application code; lease pattern | **Port or redesign** |
 | W6 amendment | S `…030549:760`, `20261119072711…:49` | Absent under inspected names | Needed for OD-2 (b); U9 open | **Redesign** |
@@ -343,9 +408,9 @@ Earlier owner-supplied read-only results (H, December 2026), used in sections 5 
 | F13 audit recording and permissions | S `20261115190000…`, `…200000…`, `…210000…` | Grants not reflected; baseline permissive `workflow_events` policies live; F13 audit-history policy absent; F5 functions from Drizzle where hashes were supplied | F13 removes direct `authenticated` writes; Drizzle relies on a restrictive `record_linked` check | **Redesign** (D309, D340) |
 | F5 durable audit | D `0006`, `0008` | Present; exact where hashes were supplied | Deferred, trapped delivery conflicts with OD-2 Q1 for protected events | **Redesign** under OD-2; recovery continuity is a separate decision |
 | F6 linking and queue | D `0003`–`0007`; S `20261015140000` | Drizzle versions exact where hashes were supplied; trigger active | No U11, no operation identity, error traps, backdating | **Redesign or retire** the legacy path |
-| F6 profile helpers | D `0003:158-204`; S `:48,90` | Present; version not established | One body identical on both paths, one differs | **Retain**, pending hash check |
+| F6 profile helpers | D `0003:158-204`; S `:48,90` | Present; version not established (Drizzle history records `0003` by SHA-256, section 3.1.2, but the function bodies are not hash-compared) | One body identical on both paths, one differs | **Retain**, pending hash check |
 | Drizzle status guard | D `0010`, `0011` | Present, attached, enabled; body matches `0011` | AGENTS.md project rule | **Retain** as the existing project rule; trust-anchor review open |
-| F10 / F11 | D `0001`, `0002`, `0009` | Present; exact version not established | — | **Retain**, pending hash check |
+| F10 / F11 | D `0001`, `0002`, `0009` | Present; exact version not established (Drizzle history records `0001`, `0002` and `0009` by SHA-256, section 3.1.2, but the function bodies are not hash-compared) | — | **Retain**, pending hash check |
 | F22 / F4 | S `20261015120000`, `20261016120000` | Absent under inspected names | Normalization and metadata rules not enforced in the database | **Port, redesign or leave unapplied** |
 | F20 attachment authorization | S `20261202120000` | **Not applied** at catalog level: all three `request_attachments` and all three `storage.objects` replacement policies absent; baseline policies live (section 3.5) | Attachment and storage RLS; the plan's assumed predecessor state (F16 applied) differs from hosted | **Port**: re-express approved Approach A on the Drizzle path. Existing approval covers local and disposable verification only; re-verification against a hosted-equivalent predecessor, a Drizzle port and any hosted deployment each require separate authorization; U-1, U-2, U-3 (a–d), U-4, U-5, U-6, U-8, U-10 open |
 | F24 | S `20261203190000`–`20261203220000` | Absent under inspected names | **Out of scope** unless separately approved | **Leave unapplied** |
@@ -355,7 +420,7 @@ Earlier owner-supplied read-only results (H, December 2026), used in sections 5 
 ## 5. Conflicts and deployment risks
 
 - **Baseline and ordering.** Drizzle assumes a baseline it never creates, and the tracked baseline versions do not equal the repository filenames; the recorded SQL content matches the files by byte length and MD5, but how the versions were assigned is unknown (section 3.1.1). (I) Applying `supabase/migrations` after Drizzle would overwrite `has_role`, the F6 functions and `f5_log_financial_request` via `CREATE OR REPLACE`, and would add a second status guard.
-- **Helpers.** Three versions of each helper exist; hosted runs Drizzle `0000` by body hash. F21 would re-grant differently.
+- **Helpers.** Three versions of each helper exist; hosted runs Drizzle `0000` by body hash, and hosted Drizzle history row 1 records the repository `0000` file by SHA-256 (section 3.1.2). F21 would re-grant differently.
 - **Status guard and trust anchor.** The hosted Drizzle guard exempts `service_role` and `session_user IN ('postgres','supabase_admin')` (`0011:8`). F19 trusts table-owner execution. Porting the F19 guards or provenance unchanged would conflict.
 - **`workflow_events`.** `authenticated` holds all seven listed privileges. The baseline permissive INSERT policies (`20260428002922…:174-187`) are live alongside the restrictive `record_linked` check (section 3.5). (I) At the catalog level, direct `authenticated` inserts of other event types are admitted for requesters on their own requests and, without actor or event-type constraint, for users for whom `is_admin_or_reviewer` holds; this is not runtime-tested. No hosted provenance guard distinguishes client from database events. This bears on D309 and PV-5/6/7.
 - **`request_links`.** Grants match Drizzle `0005`. Direct DELETE by reviewers and admins under `0005:4-10` can create half-pairs.
@@ -374,7 +439,8 @@ Earlier owner-supplied read-only results (H, December 2026), used in sections 5 
 All remain open (U):
 
 - Per-migration disposition of every Supabase-only feature. The section 4 categories are proposals only.
-- Final baseline, helper, grant and RLS reconciliation, including the broad default grants and TRUNCATE/MAINTAIN.
+- Final baseline, helper, grant and RLS reconciliation beyond the two decisions in section 6.1, including the explicit Drizzle-path baseline record, platform prerequisites, the broad default grants and TRUNCATE/MAINTAIN.
+- Fresh-environment reconstruction design and verification for the Drizzle path: separate outstanding work, requiring separate authorization.
 - Status guard and trust-anchor treatment.
 - F19 provenance and PV-5/PV-6/PV-7.
 - U9/U10 and D271/D278/D309 paths. U22 is decided.
@@ -390,28 +456,42 @@ All remain open (U):
 
 None is resolved by the hosted database happening to have one implementation active.
 
+### 6.1 Owner-confirmed baseline decisions (A)
+
+The project owner confirmed these two decisions during the OD-1 baseline review:
+
+| Baseline file | Owner decision |
+|---|---|
+| `supabase/migrations/20260428002922_0ba291ef-6600-4926-9100-0a908f77852c.sql` | Retain unchanged as the canonical historical definition of the foundational schema. Existing hosted objects are not to be recreated or replayed. |
+| `supabase/migrations/20260428002943_7cb0ab01-fa14-4d47-9196-418887c715a6.sql` | Retain unchanged in Git as historical evidence, but exclude it from the proposed fresh-environment execution baseline. |
+
+- Neither decision authorizes implementation, migration execution, SQL or hosted changes.
+- Neither decision approves the proposed Drizzle-path baseline record, any other migration disposition, or the reconciliation of the Supabase and Drizzle migration histories, which remain **unreconciled**.
+- Fresh-environment reconstruction design and verification remain separate outstanding work.
+- (I) The Drizzle migration-history hash comparison (section 3.1.2) is a separate verification item, not a condition of these two decisions.
+
 ## 7. Suggested reconciliation sequence
 
 1. **Close evidence gaps (read-only):**
    - (closed) comparison of the complete recorded `schema_migrations` `statements` content with the repository baseline files: matched by byte length and MD5 (section 3.1.1). Why the version strings differ from the filename timestamps remains unknown and is not answerable by content comparison;
-   - exact comparison of hosted Drizzle migration hashes against the repository file hashes (section 3.1);
+   - (closed) exact comparison of the hosted Drizzle migration hashes against the repository file hashes: hosted rows 1–12 match `0000`–`0011` and their journal `when` values, individually verified (section 3.1.2). The tracking table stores hashes, not SQL, and the match does not establish current object definitions;
    - remaining function hash comparisons (`f5_log_*`, F6 profile helpers, `update_updated_at_column`, F10, F11; section 3.3.1);
    - MAINTAIN and any further privilege enumeration;
    - a non-`public` schema inventory for possible renamed equivalents.
    - Runtime behaviour (for example, whether the documented attachment defect is reproducible on hosted) is outside read-only catalog inspection and would require separately authorized behavioural verification.
-2. **Owner decisions:** baseline record, per-migration dispositions, trust-anchor model.
+2. **Owner decisions:** the Drizzle-path baseline record (the two baseline-file decisions are recorded in section 6.1), per-migration dispositions, trust-anchor model.
 3. **Documentation:** record approved dispositions under OD-1. Prerequisite 14 remains as is until then.
 4. **Design:** D340 objects; trusted entry points (a)–(d); the LD-1 worker (LD-2 to LD-8); the legacy F6/F56 transition and F5 recovery continuity; grant and RLS hardening.
-5. **Verification design** in a disposable environment (FU70 baseline, kept distinct from the FU70 follow-up).
+5. **Verification design** in a disposable environment (FU70 baseline, kept distinct from the FU70 follow-up). Fresh-environment reconstruction design and verification for the Drizzle path, informed by the section 6.1 decisions, is separate outstanding work requiring separate authorization.
 6. **Only then** consider implementation authorization.
 
 ## 8. Scope statement
 
-- Claude did not execute SQL and did not access the hosted database. The project owner manually ran Q0–Q10 as read-only queries in Lovable SQL Editor on 2026-12-12, and subsequently the follow-up read-only queries Q4a–Q4c, Q5a–Q5e, the `schema_migrations` follow-up and the final `schema_migrations` content comparison, and supplied the results. No hosted observation was independently obtained by Claude.
+- Claude did not execute SQL and did not access the hosted database. The project owner manually ran Q0–Q10 as read-only queries in Lovable SQL Editor on 2026-12-12, and subsequently the follow-up read-only queries Q4a–Q4c, Q5a–Q5e, the `schema_migrations` follow-up, the final `schema_migrations` content comparison and the `__drizzle_migrations` hash comparison, and supplied the results. No hosted observation was independently obtained by Claude.
 - No write operations, migrations, implementation or deployment were authorized or performed by Claude during this assessment.
 - During the original assessment period, before its publication, no repository files were changed, no tests, builds or migrations were run, nothing was staged, committed, pushed or deployed, and no credentials or environment variables were read. Local computation was limited to SHA-256 hashes of the Drizzle and baseline migration files, MD5 hashes of function text, reading the journal, and read-only inspection of Git history. These statements cover the original assessment period only, not the later, separately authorized documentation-only publication and update of this document.
 - The original assessment did not authorize its own recording in the repository. The project owner subsequently gave separate documentation-only authorization for its publication and for the current update. Neither authorization extends to implementation, migrations, database or hosted changes, or deployment.
-- **Limitations:** hosted facts are limited to the owner-supplied results; policy results describe catalog configuration, not effective access or runtime reachability; the tracked baseline rows' recorded content matches the repository files by byte length and MD5 (a practical check, not a proof against hash collisions), but how their versions were assigned is unknown; the Drizzle hashing rule is from knowledge, not verified here; TRUNCATE reachability and MAINTAIN status are not established; name-based searches do not prove absence under other names or schemas; the migration histories remain unreconciled.
+- **Limitations:** hosted facts are limited to the owner-supplied results; policy results describe catalog configuration, not effective access or runtime reachability; the tracked baseline rows' recorded content matches the repository files by byte length and MD5 (a practical check, not a proof against hash collisions), but how their versions were assigned is unknown; the Drizzle hashing rule is from knowledge, not verified from the project's own runner implementation, and the `0000`–`0011` matches are interpreted under that rule; the Drizzle tracking table stores hashes, not SQL, so no hosted Drizzle SQL was retrieved or compared; matching migration-history hashes do not establish that current hosted objects all reflect those migrations; TRUNCATE reachability and MAINTAIN status are not established; name-based searches do not prove absence under other names or schemas; the migration histories remain unreconciled.
 
 ## Appendix: correction log (review pass, 2026-12-12)
 
@@ -437,3 +517,16 @@ The assessment as first returned was corrected before recording:
 1. **Content comparison.** Recorded a subsequent owner-supplied read-only query on `supabase_migrations.schema_migrations`. Both rows have one `statements` element whose byte length and MD5 (exact and trimmed) equal the raw repository files: `20260428002920` ↔ `20260428002922_0ba291ef-…sql` (8322 bytes, `6b705c6abc6e01477ac4918b03722b80`); `20260428002942` ↔ `20260428002943_7cb0ab01-…sql` (445 bytes, `697f8713f31f664d9eff63aaad5cbfdd`); no carriage returns.
 2. **Qualification replaced.** The earlier statement that exact correspondence and byte-for-byte equality remained unverified (update pass, item 4) is superseded. The match is recorded as a strong practical content-equivalence check, not a mathematical proof against hash collisions.
 3. **Unchanged.** The reason the hosted version strings differ from the filename timestamps remains unknown. No proposed migration disposition changed, none is approved, and the Supabase and Drizzle migration histories remain unreconciled.
+
+## Appendix: Drizzle `0000` hash comparison and baseline decisions
+
+1. **Hash comparison.** Added section 3.1.2, which records a subsequent owner-supplied read-only query on `drizzle.__drizzle_migrations`. Hosted row 1 (`created_at` `1794977880135`, `hash` `14b522dffed0cc52b44e1ecba352b75d1e5378aa3b75809703251f111ba87881`) matches the repository `0000` file (1,111 bytes, MD5 `b5cdf98b5415627732d940e4d83c81c8`) and journal entry 0. Under the standard Drizzle SHA-256 convention, this strongly establishes that the hosted history records the repository `0000` migration as applied. The table stores hashes, not SQL, so no complete hosted SQL was retrieved or compared.
+2. **Gap status.** The hosted hash-comparison gap is closed for `0000` only. It remains outstanding for `0001`–`0011`. The earlier "hash comparison is outstanding" statements (correction log, item 3; section 3.1) are superseded for `0000` only.
+3. **Baseline decisions.** Recorded the two owner-confirmed decisions on `…002922` and `…002943` in section 6.1 and the section 4 baseline row. The Drizzle-path baseline record and every other disposition remain proposals; the migration histories remain unreconciled; fresh-environment reconstruction design and verification remain separate outstanding work; nothing is authorized.
+
+## Appendix: Drizzle `0000`–`0011` migration-history comparison
+
+1. **Comparison.** Used the `id`, `hash` and `created_at` values of all twelve rows from the same owner-supplied read-only result on `drizzle.__drizzle_migrations`. Each was compared individually with the journal entry and the raw-file SHA-256 of the corresponding repository migration. All twelve match in both hash and timestamp, with no mismatch, missing value or duplicate (section 3.1.2, twelve-row comparison).
+2. **Gap status.** The hosted Drizzle migration-history hash-comparison gap is closed for `0000`–`0011`. The earlier "`0000` only" and "outstanding for `0001`–`0011`" statements (previous appendix, item 2) are superseded.
+3. **Qualifications preserved.** The Drizzle SHA-256 convention is not verified from the project's own runner. The table stores hashes, not SQL. Matching history does not establish that current hosted objects all reflect the migrations; function versions not established in section 3.3 remain not established.
+4. **Unchanged.** The section 6.1 owner decisions on `…002922` and `…002943` are unchanged. No other disposition is changed or approved. The Supabase and Drizzle migration histories remain unreconciled. Fresh-environment reconstruction design and verification remain separate outstanding work. Nothing is authorized.
