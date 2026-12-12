@@ -1,6 +1,6 @@
 # F20 OD-1: Hosted-State and Migration Reconciliation Assessment (2026-12-12)
 
-**Status:** Assessment record only. It supplements, and does not replace or amend, the owner-approved OD-1 decision recorded in `docs/F20_Event_Ordering_Design.md` (section 12, OD-1 row; section 13, prerequisite 14). It makes no owner decision of its own. Apart from recording the two owner-confirmed baseline decisions in section 6.1, it approves no migration disposition, and it authorizes no implementation, migration, SQL, database change, hosted change, test, verification run or deployment.
+**Status:** Assessment record only. It supplements, and does not replace or amend, the owner-approved OD-1 decision recorded in `docs/F20_Event_Ordering_Design.md` (section 12, OD-1 row; section 13, prerequisite 14). It makes no owner decision of its own. Apart from recording the two owner-confirmed baseline decisions in section 6.1, it approves no migration disposition, and it authorizes no implementation, migration, SQL, database change, hosted change, test, verification run or deployment. Section 9 refines section 4 at behaviour level and is likewise proposal-only.
 **Date of hosted observations:** 2026-12-12. The project owner manually ran read-only queries Q0 to Q10 in Lovable SQL Editor and supplied the results. The owner subsequently ran, in the same way, the detailed policy queries Q4a–Q4c and Q5a–Q5e, a follow-up read-only query on `supabase_migrations.schema_migrations`, a final read-only content comparison on the same table (section 3.1.1), and a read-only hash comparison on `drizzle.__drizzle_migrations` (section 3.1.2), and supplied those results; their execution date is not recorded in the supplied results. Claude did not access the hosted database or execute SQL.
 **Repository basis:** working tree of branch `docs/f20-audit-design-records` as inspected on 2026-12-12 (`drizzle/migrations`, `drizzle/migrations/meta/_journal.json`, `drizzle.config.ts`, `supabase/migrations`, `src/`).
 **Relationship to OD-1:** OD-1 remains as recorded. Drizzle/Lovable (`drizzle/migrations`, configured in `drizzle.config.ts`) remains the authoritative migration path for F20 deployment design. Explicit reconciliation of the two histories remains a prerequisite before implementation. The FU70 baseline row remains a disposable-verification baseline only. Prerequisite 14 is unchanged. The two migration histories remain **unreconciled**.
@@ -392,7 +392,7 @@ Earlier owner-supplied read-only results (H, December 2026), used in sections 5 
 
 ## 4. Migration-history reconciliation matrix
 
-**Apart from the two owner-confirmed baseline decisions recorded in section 6.1, all dispositions in this table are proposals for owner review only. None is approved.**
+**Apart from the two owner-confirmed baseline decisions recorded in section 6.1, all dispositions in this table are proposals for owner review only. None is approved.** Several rows cover more than one behaviour or a broader span than intended; section 9.4 lists the scope corrections, and section 9 refines each row at behaviour level.
 
 | Object / feature | Path / evidence (R) | Hosted (H) | Material difference | Proposed category |
 |---|---|---|---|---|
@@ -454,7 +454,7 @@ All remain open (U):
 - F16 policy fixes and F13 audit-history policies: disposition, given that neither is applied on hosted.
 - F24 remains out of scope unless separately authorized.
 
-None is resolved by the hosted database happening to have one implementation active.
+None is resolved by the hosted database happening to have one implementation active. Section 9.17 lists these as a prioritized, behaviour-level decision register.
 
 ### 6.1 Owner-confirmed baseline decisions (A)
 
@@ -479,7 +479,7 @@ The project owner confirmed these two decisions during the OD-1 baseline review:
    - MAINTAIN and any further privilege enumeration;
    - a non-`public` schema inventory for possible renamed equivalents.
    - Runtime behaviour (for example, whether the documented attachment defect is reproducible on hosted) is outside read-only catalog inspection and would require separately authorized behavioural verification.
-2. **Owner decisions:** the Drizzle-path baseline record (the two baseline-file decisions are recorded in section 6.1), per-migration dispositions, trust-anchor model.
+2. **Owner decisions:** the Drizzle-path baseline record (the two baseline-file decisions are recorded in section 6.1), per-migration dispositions, trust-anchor model. Section 9.17 orders these; the fresh-environment baseline composition is downstream of the others (decision 13).
 3. **Documentation:** record approved dispositions under OD-1. Prerequisite 14 remains as is until then.
 4. **Design:** D340 objects; trusted entry points (a)–(d); the LD-1 worker (LD-2 to LD-8); the legacy F6/F56 transition and F5 recovery continuity; grant and RLS hardening.
 5. **Verification design** in a disposable environment (FU70 baseline, kept distinct from the FU70 follow-up). Fresh-environment reconstruction design and verification for the Drizzle path, informed by the section 6.1 decisions, is separate outstanding work requiring separate authorization.
@@ -491,7 +491,322 @@ The project owner confirmed these two decisions during the OD-1 baseline review:
 - No write operations, migrations, implementation or deployment were authorized or performed by Claude during this assessment.
 - During the original assessment period, before its publication, no repository files were changed, no tests, builds or migrations were run, nothing was staged, committed, pushed or deployed, and no credentials or environment variables were read. Local computation was limited to SHA-256 hashes of the Drizzle and baseline migration files, MD5 hashes of function text, reading the journal, and read-only inspection of Git history. These statements cover the original assessment period only, not the later, separately authorized documentation-only publication and update of this document.
 - The original assessment did not authorize its own recording in the repository. The project owner subsequently gave separate documentation-only authorization for its publication and for the current update. Neither authorization extends to implementation, migrations, database or hosted changes, or deployment.
+- Section 9 was prepared from read-only repository inspection (statement-boundary and guard scans of the migration files, and application call-site searches). Its executability classifications (section 9.3) are inferences from PostgreSQL behaviour and the assessed hosted-baseline model; no migration file was executed.
 - **Limitations:** hosted facts are limited to the owner-supplied results; policy results describe catalog configuration, not effective access or runtime reachability; the tracked baseline rows' recorded content matches the repository files by byte length and MD5 (a practical check, not a proof against hash collisions), but how their versions were assigned is unknown; the Drizzle hashing rule is from knowledge, not verified from the project's own runner implementation, and the `0000`–`0011` matches are interpreted under that rule; the Drizzle tracking table stores hashes, not SQL, so no hosted Drizzle SQL was retrieved or compared; matching migration-history hashes do not establish that current hosted objects all reflect those migrations; TRUNCATE reachability and MAINTAIN status are not established; name-based searches do not prove absence under other names or schemas; the migration histories remain unreconciled.
+
+## 9. Behaviour-level disposition register (proposed, not approved)
+
+**Status.** This section refines section 4 at the level of individual behaviours. Apart from the two owner-confirmed baseline decisions (section 6.1) and the previously approved decisions cited with label A, every status below is a proposal, an open question or an evidence gap. It approves no disposition and authorizes no implementation, migration, SQL, database change, hosted change, verification run or deployment. It was prepared from read-only repository inspection at commit `1390ae0`, using the hosted observations already recorded in section 3. Line ranges are exact SQL statement boundaries in the repository files.
+
+### 9.1 Labels, status values and models
+
+**File labels (R).**
+
+| Label | File | Label | File |
+|---|---|---|---|
+| S1 | `20260428002922_0ba291ef-6600-4926-9100-0a908f77852c.sql` | S13 | `20261115200000_f13_audit_permissions.sql` |
+| S2 | `20260428002943_7cb0ab01-fa14-4d47-9196-418887c715a6.sql` | S14 | `20261115210000_f13_audit_policy_helper_fix.sql` |
+| S3 | `20261015120000_f22_data_validation_gateways.sql` | S15 | `20261119030549_f19_2_workflow_integrity.sql` |
+| S4 | `20261015130000_f5_automated_data_logging.sql` | S16 | `20261119072711_f19_2_decision_status_guard.sql` |
+| S5 | `20261015140000_f6_automated_record_linking.sql` | S17 | `20261119120000_f21_rbac_backend_authorization.sql` |
+| S6 | `20261016120000_f4_automated_metadata_generation.sql` | S18 | `20261119120100_f19_5_4_1_security_hardening.sql` |
+| S7 | `20261113160000_f16_sla_stage_tracking.sql` | S19 | `20261119130000_f19_5_4_2_event_provenance.sql` |
+| S8 | `20261113233242_f16_approval_decisions.sql` | S20 | `20261202120000_f20_attachment_authorization.sql` |
+| S9 | `20261114011621_f16_fix_role_read_policies.sql` | S21 | `20261203190000_f24_reviewer_assignments.sql` |
+| S10 | `20261114012543_f16_fix_request_access_policies.sql` | S22 | `20261203200000_f24_enforce_reviewer_assignment.sql` |
+| S11 | `20261114030000_f16_stage_label_alignment.sql` | S23 | `20261203213000_f24_deadline_notifications.sql` |
+| S12 | `20261115190000_f13_audit_event_recording.sql` | S24 | `20261203220000_f24_email_outbox.sql` |
+
+S-files are in `supabase/migrations/`. D0–D11 are `drizzle/migrations/0000`–`0011`.
+
+**Status values.**
+- **Owner-confirmed:** an owner decision is recorded.
+- **Proposed:** a section 4 proposal exists, not approved.
+- **Unresolved:** no proposal or decision covers it.
+- **Unknown:** cannot be established from current evidence.
+
+**Evidence.** "Hist" is migration-tracking evidence (section 3.1). "Obj" is current hosted object evidence (sections 3.2–3.10). "Obj absent" means absent under the names and patterns inspected. A Hist match means recorded as applied; it does not establish current object state.
+
+**P-H, the assessed hosted-baseline model.** A model built from three sources: S1, D0–D11, and the catalog observations recorded in this assessment (sections 3.1–3.10). It is not a verified description of the whole hosted database. Its parts have different evidence status:
+
+- **(H)** Tracking-table matches and catalog observations of the objects inspected.
+- **(R)** The objects S1 and D0–D11 define.
+- **(I)** The assumption that objects not inspected (constraints, columns, indexes, default ACLs, non-`public` schemas) are as those migrations define them, and that nothing was changed outside migration tooling.
+
+Every section 9.3 "fails" or "would execute" entry is an inference about P-H. None is an observation of hosted. **P-F** (S1, then the Drizzle journal, in a fresh environment) would match P-H only where that inference holds.
+
+**Other recorded executions (R).**
+- A disposable run on 2026-12-03 recorded "all 20 `supabase/migrations`" (S1–S20), then D1 and D2, as its applied baseline (`docs/F20_Event_Ordering_Design.md`, sections 14.1 and 14.2). Per-file output is not in the repository.
+- An F12 disposable run applied the 16 Supabase files present at that commit (`docs/F12_Verification_Report.md`, Variant A).
+- No committed record shows S21–S24 being executed.
+
+### 9.2 Retention, location and execution eligibility
+
+The two owner-confirmed baseline decisions (section 6.1), verbatim:
+
+- `supabase/migrations/20260428002922_0ba291ef-6600-4926-9100-0a908f77852c.sql`: "Retain unchanged as the canonical historical definition of the foundational schema. Existing hosted objects are not to be recreated or replayed."
+- `supabase/migrations/20260428002943_7cb0ab01-fa14-4d47-9196-418887c715a6.sql`: "Retain unchanged in Git as historical evidence, but exclude it from the proposed fresh-environment execution baseline."
+
+Both quotations are character-for-character identical to section 6.1. The decisions are not recorded in the OD-1 row of `docs/F20_Event_Ordering_Design.md`; section 6.1 is their only repository record. The owner's original statement introduced each decision with the file version and a colon, followed by lowercase "retain"; section 6.1 records the same words and punctuation with an initial capital "Retain". No word of either decision is paraphrased or added here.
+
+These answer Q-R for S1 and S2, and Q-E for S2 only. They do not address Q-L for either file.
+
+| Question | S3–S24 status | Decision required |
+|---|---|---|
+| Q-R: retained as historical evidence? | S3–S24 are currently in Git history; this is their present state, not a decision. Unresolved: whether they are formally designated as retained historical evidence. Any later decision to stop carrying a file would be a separate, forward repository change (a new commit that deletes or moves it). Such a change would not remove the file from existing history, and **rewriting shared history is not a proposed option** | Whether to designate S3–S24 as retained historical evidence. Any later forward removal is a distinct decision |
+| Q-L: inside or outside the active `supabase/migrations` directory? | Unresolved. Moving a file is a forward repository change; it does not affect Q-R or Q-E | Leave in place, move, or mark. Not answerable from the repository: whether any tooling treats files in that directory as pending |
+| Q-E: eligible to execute in a fresh environment? | Unresolved. No S3–S24 file is in the currently proposed composition (B-3). That composition is itself downstream of these Q-E answers (decision 13, section 9.17) | Per file, informed by section 9.3 |
+
+An answer to one question does not settle the others. Retaining a file as evidence does not make it eligible for execution, and moving it does not remove it from history.
+
+**D0–D11.** Unresolved: confirm that applied Drizzle files are immutable and that changes are made by forward migrations. (I) Editing an applied file would invalidate its recorded hash (section 3.1.2).
+
+### 9.3 Executability classification
+
+**Method.**
+- (R) A statement scan of each file found unguarded `CREATE` and `ADD CONSTRAINT` statements, renames, and references to objects created outside the file.
+- (I) Failure points are inferred from standard PostgreSQL behaviour and from absence under the names inspected (section 3).
+- No file was executed.
+
+**Three separate questions.** The table answers each one in its own column:
+
+1. **Replay after a partial failure on P-H.** This applies only to files that fail partway through on P-H.
+   - (R) No S-file contains its own `BEGIN` or `COMMIT`.
+   - Whether statements before the failure point persist depends on how the file is executed, in one transaction or statement by statement. That is **not established**.
+   - The column therefore states what would remain if those statements were not rolled back, and what a replay would then do. It assumes neither rollback nor persistence.
+2. **Repeatable after a successful run on its intended predecessor.** The intended predecessor is S1 through the preceding S-file in version order. That sequence is recorded as applied for S1–S20 in the 2026-12-03 run (section 9.1); no record exists for S21–S24. "Yes" means a second run on the state the first successful run produced would raise no SQL error (I, from the statement scan). For a file that fails on P-H, this column describes its intended predecessor, not P-H.
+3. **Semantic or application effect.** Whether running the file, or running it again, changes intended behaviour. Mechanical repeatability does not imply semantic safety.
+
+| File | First run on P-H (assessed model) | Replay after a partial failure on P-H | Repeatable after a successful run on its intended predecessor? | Semantic or application effect |
+|---|---|---|---|---|
+| S1 | Fails (I) at 1-1 (type exists) | No partial state: it fails at its first statement, and a replay fails at the same point | No: unguarded types, tables, policies, indexes and triggers (1-230) | Existing hosted objects are not to be recreated or replayed (section 6.1) |
+| S2 | Would execute (I): REVOKE of a privilege that is not held is not an error | Not applicable: no failure point on P-H | **Yes:** REVOKE statements are repeatable | **Not semantically safe after D0.** S2:3 and S2:7 revoke the `authenticated` EXECUTE that D0:32-33 grants. The repository records that this revocation previously produced error `42501` during RLS evaluation (`docs/F12_Verification_Report.md`). Whether it would do so on the current hosted state is not verified: it depends on current grants and on which live policies call the helpers. Excluded from the fresh-environment baseline by the S2 owner decision. Replay on hosted is not addressed by either owner decision and has no proposal |
+| S3 | **Unknown:** would fail at 60-74 if any of its constraint names already exists; presence not inspected | If it fails at 60-74 and 14-56 persisted: the normalization function and trigger are live. A replay re-runs 14-56 (guarded) and fails at 60-74 again | No: 12 unguarded `ADD CONSTRAINT` (60-97) | Would enforce new rules on new writes |
+| S4 | Would execute (I) | Not applicable | Yes | Replaces D11, D6 and D3 logging functions with inline versions |
+| S5 | **Fails (I):** at 19-37 if the FK names exist (Unknown), otherwise at 143-156 (duplicate policy name created by D3:228-241; H: present, section 3.5) | A failure within 19-37 leaves at most the FKs added before the failing statement, and a replay fails at the first FK that then exists. A failure at 143-156 with 19-139 persisted would leave: the FKs (19-37); the indexes and column (39-46); the S5 versions of both profile-linking functions and their triggers (48-66, 90-118); the backfill updates (70-87); and the guarded `request_links` statements (122-139). A replay would then fail at 19-21 (FK already exists) | No: unguarded policies (143-156, 160-162) and FKs (19-37) | Would add FKs, replace profile-linking functions and backfill data before failing |
+| S6 | **Unknown:** fails at 171-180 if the constraint exists | If it fails at 171-180 and 21-167 persisted: the metadata enforce and sync functions and triggers are live. A replay re-runs 21-167 (guarded) and fails at 171-180 again | No: unguarded `ADD CONSTRAINT` (171-180) | Adds metadata triggers and constraint |
+| S7 | Would execute (I) | Not applicable | Yes | Creates or replaces objects only; no live object is replaced (I) |
+| S8 | Would execute (I: PL/pgSQL bodies resolve tables at run time) | Not applicable | Yes | Creates or replaces objects only; no live object is replaced (I) |
+| S9 | **Fails (I)** at 57-64: `f16_is_admin_or_reviewer()` (line 63) does not exist without S7 | If 21-55 persisted: `f16_is_admin` exists, and 53-55 has dropped the live baseline policy "Users can view their own profile" (S1:117-119). A replay re-runs 21-55 (guarded) and fails at 57-64 again | No: unguarded policies (93-99, 101-110, 112-118) | Would replace live `profiles` and `user_roles` policies. A partial failure could leave the `profiles` SELECT policy dropped |
+| S10 | **Fails (I)** at 21-28: the same helper (line 27) | If 17-19 persisted: the live baseline policy "Requesters can view their own requests" (S1:139-141) has been dropped. A replay re-runs 17-19 (guarded) and fails at 21-28 again | Yes | Replaces live baseline policies with F16 variants. A partial failure could leave the `financial_requests` SELECT policy dropped |
+| S11 | Would execute (I) | Not applicable | Yes | Creates or replaces objects only; no live object is replaced (I) |
+| S12 | Would execute (I) | Not applicable | Yes | Replaces D11's logger |
+| S13 | Would execute (I) | Not applicable | No: unguarded policy (13-27) | Removes the baseline `workflow_events` INSERT policies and client table privileges. Would remove the client insert of `workflow_initialized`/`workflow_failed` that application code issues (`src/lib/workflow/run-initialize-workflow.ts:251-254`). That insert is in `runInitializeWorkflow`, which is re-exported (`src/lib/workflow/initialize-workflow.ts:7`) but has no non-test caller in `src`. Whether it is reached at run time is not established from the repository |
+| S14 | **Fails (I)** at 9-11: `f16_can_view_approval_stage` does not exist without S7 | 5-7 drops a policy that is absent on P-H, so no live object changes. A replay fails at 9-11 again | Yes | — |
+| S15 | **Fails (I)** at 12-13: `approval_stage_tracking` does not exist without S7. With S7, success depends on the 39-79 preflight data | If 9-10 persisted: `financial_requests.workflow_revision` exists. A replay re-runs 9-10 (guarded) and fails at 12-13 again | No: unguarded constraints (84-86, 91-109); data update (15-17) | A partial failure could leave a new `financial_requests` column |
+| S16 | Would execute (I) | Not applicable | Yes | Adds a second, conflicting status guard. (I) Approved/rejected transitions would also fail at run time where R4 reads the absent stage table |
+| S17 | Would execute (I) | Not applicable | Yes | Replaces D0 helper bodies |
+| S18 | **Fails (I)** at 120-127: three named tables do not exist without S7/S15 | If 62-114 persisted: the `created_at` assign and guard functions and both triggers are live on `financial_requests`. A replay re-runs 62-114 (guarded) and fails at 120-127 again | Yes, on its intended predecessor (S7 and S15 present): every statement is guarded, a REVOKE, or an `ALTER DEFAULT PRIVILEGES`, including those inside the 156-170 `DO` block | A partial failure could make `financial_requests.created_at` database-controlled and immutable without any of the file's privilege changes |
+| S19 | Would execute (I) | Not applicable | Yes | Adds the provenance guard. Would reject the client insert of `workflow_initialized`/`workflow_failed` described for S13; the same reachability limitation applies |
+| S20 | Would execute (I). Drops before it creates, so that it can be reapplied in a disposable verification database (S20:30-31); not authorized for the Drizzle path | Not applicable | Yes | Replaces live attachment and storage policies |
+| S21 | **Fails (I)** at 82-112: FK to the absent stage table (line 86) | If 17-75 persisted: `reviewer_queue_assignments` and its two indexes exist. A replay would then fail at 17-60 (table already exists) | No: unguarded tables, indexes, policies and triggers | A partial failure could leave an F24 table on the Drizzle path |
+| S22 | **Fails (I)** at 11-17: function absent without S8 | No partial state: it fails at its first statement, and a replay fails at the same point | No: rename (11-17) | — |
+| S23 | **Fails (I)** at 45-84: FK to the absent stage table (line 53). The 20-36 check needs `pg_cron` (I: present, section 3.10) | If 20-38 persisted: only the line 38 grant (`GRANT USAGE ON SCHEMA cron TO postgres`) has effect. A replay fails at 45-84 again | No: unguarded tables, indexes and policies | — |
+| S24 | **Fails (I)** at 46-84: FK to the absent `f24_notifications` (line 50). Statement 14 (`CREATE EXTENSION IF NOT EXISTS pg_net`) would run first; the 16-37 checks need Vault (Unknown), and the file fails there instead if Vault is absent | If 14-39 persisted: statement 14 (I: `pg_net` already present) and the line 39 schema-usage grant. A replay fails at the same point again | No: unguarded table and index | — |
+
+**On its own Supabase predecessor sequence** (each file run after S1 to its predecessor):
+- S1–S20 are recorded as applied in the 2026-12-03 disposable run (section 9.1). The repository records only the baseline used, not per-file output.
+- S21–S24 have no committed record of execution and need `pg_cron`, `pg_net` and Vault.
+- Column 4 describes this predecessor. Columns 2 and 3 describe P-H.
+
+Running on some predecessor state does not make a file eligible for the authoritative path. That requires a per-file Q-E decision (section 9.2).
+
+### 9.4 Scope corrections to section 4 rows
+
+| Section 4 row | What it literally cites | What it actually covers | Correction |
+|---|---|---|---|
+| F16 approval stages | `20261113160000`–`20261203200000` | 16 files: S7–S22, including F13 (S12–S14), F19 (S15, S16, S18, S19), F21 (S17), F20 (S20) and F24 (S21, S22) | Limit it to S7, S8 and S11, plus S15:1099-1227 and S15:1230-1560 |
+| F24 | `20261203190000`–`20261203220000` | S21–S24 | Correct, but S22 is also in the F16 row ("Port or redesign" vs "Leave unapplied") |
+| F13 audit recording and permissions | S12, S13, S14 | Logging (S12) and permissions (S13, S14) | Split into L-3/L-4 and W-3/W-4 |
+| F6 linking and queue | D `0003`–`0007`; S5 | Also D3's F5 logging, D6's F5 durable audit (which has its own row), D5's `workflow_events` policies, S5's FKs and backfill, and the profile helpers (which have their own "Retain" row) | Split into K-1 to K-8, L-4 to L-6 and W-6 |
+| F5 durable audit | D6, D8 | Also D6:131-148 (`f6_add_link` and its revoke) | K-7 is the single owner of D6:131-145 and D6:148 |
+| Drizzle status guard | D10, D11 | Also D11:35-67 (`f5_log_financial_request`) | Assign D11:35-67 to L-4 |
+| Baseline | S1, S2 | Also baseline policies that other rows propose to replace (F16, F13, F20) | The owner decisions cover the files, not end-state policy authority (B-3, B-8 to B-10, W-1, A-1, A-4) |
+| F22 / F4 | S3, S6 | Two features | Split into V-1 to V-3 |
+| W5 claim | S15:`290-527` | Starts mid-table; omits the first helper and the completion function | S15:189-214 and S15:283-704 |
+| W6 amendment | S15:760; S16:49 | Omits the amendments table | S15:710-1093; S16:49-391 |
+| F19 status guard | S16:527 | Trigger line only | S16:397-530 |
+| `has_role` / `is_admin_or_reviewer` | S17:13-60 | Omits S17:61-69 | Add B-6 |
+| F20 attachment authorization | Whole S20 | Policies plus privilege revokes; the revokes overlap grant reconciliation | Split into A-2, A-3 and A-4 |
+
+**Not specifically addressed by any row** (the F16 range row covers S7–S22 only by literal span):
+- S4 (all statements).
+- S5:19-46 and S5:70-87.
+- S15:9-179 and S15:189-214.
+- S17:65-69.
+- S18:120-170 and S19:154-155.
+- S1:117-150 as end-state questions.
+- D3:1-149 (the F5 part).
+- D5:46-50.
+- D11:35-67.
+- Platform prerequisites, default ACLs and out-of-band jobs.
+
+### 9.5 Baseline effects and authorization helpers
+
+| ID | Source and lines | Behaviour or object | Drizzle counterpart | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|---|
+| B-1 | S1:1-230 | File retention; existing hosted objects not recreated or replayed | — | Hist: content-matched row (version differs, section 3.1.1). Obj: tables, policies and bucket present | **Owner-confirmed** | — |
+| B-2 | S2:1-7 | File retention; exclusion from the fresh-environment execution baseline | Net effect superseded by D0:30-33 | Hist: content-matched row. Obj: helper grants match D0 plus `service_role` (Q9) | **Owner-confirmed** | — |
+| B-3 | S1:1-230 | Execution of S1 in a fresh environment, followed by the Drizzle journal | — | P-F is proposed (section 4 baseline row; OD-7a) | Proposed | Approve the fresh-environment baseline composition and record. This is downstream of decisions 1, 2, 4–12 and 15 (decision 13, section 9.17). Inputs: S1, then the Drizzle journal, plus section 9.16 items X-1 to X-5 |
+| B-4 | S1:86-107; D0:1-33 | Original helpers, replaced by D0 bodies and grants | D0:1-33 | Hist: S1 and D0 recorded. Obj: live body MD5 = D0 (section 3.3) | Proposed ("Retain D") | Confirm D0 as the authoritative helper definitions |
+| B-5 | S17:13-62 | F21 helper bodies and grants | D0 (same intent, different text) | Hist: none. Obj: live bodies differ from F21 hashes (section 3.3) | Proposed ("retire S F21") | Confirm S17's effects are excluded from the Drizzle path |
+| B-6 | S17:65-69 | `ENABLE ROW LEVEL SECURITY` on five tables; a no-op after S1:69-73 | — | Obj: RLS enabled on all 11 tables (section 3.2) | Unresolved | Confirm no action |
+| B-7 | Cross-cutting; owns no SQL. Refers to S2:1-7 (B-2), D0:30-33 (B-4), S17:56-62 (B-5) | Effective helper EXECUTE model, including `service_role` | — | Obj: `authenticated` and `service_role` hold EXECUTE (Q9). The `service_role` grant comes from neither history (I: default ACL) | Unresolved | Whether `service_role` EXECUTE is intended, and how it is recorded |
+| B-8 | S1:1-84, 109-115, 225-230 | Types, tables, RLS enablement, `updated_at` function and triggers, indexes (duplicates noted in L-1 and K-3) | — | Obj: tables present; `update_updated_at_column` hash not supplied; indexes not inspected | Proposed (section 4 baseline row: explicit Drizzle-path baseline record and remaining reconciliation) | Confirm these as end-state foundational objects |
+| B-9 | S1:117-137 | `profiles` and `user_roles` policies, including `Admins can manage role records` (ALL) with no AAL condition | — | Obj: live (section 3.5) | File Owner-confirmed; **end state Unresolved** (F-6 proposes replacement) | Whether role management requires AAL2; keep or replace |
+| B-10 | S1:139-150 | `financial_requests` SELECT, INSERT and UPDATE policies | — | Obj: live (section 3.5) | File Owner-confirmed; **end state Unresolved** (F-7 proposes replacement) | Keep or replace; feeds G-3 |
+
+### 9.6 Status guard: S16 versus D11
+
+| ID | Source and lines | Behaviour | Drizzle counterpart | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|---|
+| G-1 | S16:397-530 | `f19_guard_request_status` and trigger `zz_f19_guard_request_status`, BEFORE INSERT OR UPDATE. Status changes allowed only for the table owner; approved, rejected and completed are final; under_review → submitted allowed; decisions need a completed final stage | D11:1-33, bound by D10:51-53 | Hist: S16 none; D10 and D11 recorded. Obj: `zz_` trigger absent; Drizzle guard present and enabled; body = D11 (sections 3.3, 3.4) | Proposed (alternatives: "Retire / leave unapplied, or redesign") | Choose one model for each of: approved/rejected → completed; under_review → submitted; `service_role` and maintenance exemption; stage-backed decisions; table-owner identity versus `auth.uid()`/AAL2 trust |
+| G-2 | D10:1-53; D11:1-33 | Drizzle guard: AAL2, role check, administrator-only self-review, AAL1 Start Review exemption | — | Obj: as G-1. AGENTS.md records the project rule | Proposed ("Retain as the existing project rule"; trust-anchor review open) | Confirm D11 as authoritative, and the scope of the trust-anchor review |
+| G-3 | Cross-cutting; owns no SQL. Refers to S1:143-145 (B-10), D10:51-53 (G-2), S16:526-530 (G-1) | Insert-time status: the Drizzle trigger fires on `UPDATE OF status` only; S16 also checks INSERT; S1:143-145 checks only `auth.uid() = user_id` | None for INSERT | (I) At catalog level, an authenticated insert with a status other than `submitted` is not blocked by any guard. Not runtime-tested | Unresolved | Whether request creation must be restricted to `submitted`, and by which mechanism |
+
+### 9.7 `workflow_events` write model: S13, S14 and S19 versus D5
+
+| ID | Source and lines | Behaviour | Drizzle counterpart | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|---|
+| W-1 | S1:164-187 | Baseline SELECT policy and two permissive INSERT policies | Kept; D5 adds restrictive policies | Obj: live (section 3.5); `authenticated` holds all seven listed privileges (section 3.6) | File Owner-confirmed; **end state Unresolved** | Whether client INSERT stays permitted, and for which event types and actors |
+| W-2 | S10:91-141 | F16 variants of the three `workflow_events` policies | — | Obj absent | Proposed ("Retire or redesign") | Retire or redesign |
+| W-3 | S13:7-48 | Drops INSERT, UPDATE and DELETE policies; `REVOKE ALL`; `GRANT SELECT` | Conflicts with D5:23-25 (client INSERT kept, except `record_linked`) | Hist: none. Obj: not applied. (R) Application code inserts `workflow_initialized`/`workflow_failed` directly (`src/lib/workflow/run-initialize-workflow.ts:251-254`), in a function with no non-test caller in `src`; runtime reachability not established | Proposed ("Redesign", D309, D340) | Target write model, including how that direct insert is handled |
+| W-4 | S14:5-19 | SELECT policy using `f16_can_view_approval_stage` | — | Obj absent. Requires S7:134-173 | Proposed ("Redesign"); dependency on F-2 unresolved | Whether audit read access depends on any F16 helper |
+| W-5 | S19:69-148 | Provenance guard: rejects reserved event types from non-owners and forces `source`, actor and `created_at` (reserved list in 69-140) | None | Obj absent. (R) The reserved list includes the two event types the application code inserts. (R) S19's header comment assumes INSERT policies that S13:30-34 drops | Proposed ("Redesign", D340 writer model) | Provenance model; PV-5, PV-6, PV-7 |
+| W-6 | D5:12-25 | Restrictive `record_linked` SELECT and INSERT policies | — | Hist: D5 recorded. Obj: present (section 3.5) | Proposed (within the F6 row, "Redesign or retire") | Keep as part of the chosen model, or replace |
+
+### 9.8 Audit logging: S4 and S12 versus D6 and D11
+
+| ID | Source and lines | Behaviour | Drizzle counterpart | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|---|
+| L-1 | S4:20-24 = D3:1-5 (refers to S1:230) | `workflow_events` indexes; the first duplicates S1:230 | D3:1-5 | Obj: indexes not inspected → **Unknown** | Unresolved | Keep or remove the duplicate (forward migration) |
+| L-2 | S4:28-38 = D3:7-17 | `f5_tracked_fields`, 11 fields, identical text | D3:7-17 | Obj: present; hash not supplied; an identical body cannot be attributed (section 3.3.1) | Unresolved | Confirm the tracked-field set |
+| L-3 | S12:5-25 | Adds `user_id` and `request_number` to the tracked fields | None | Obj: hash not supplied → live set **Unknown** | Proposed ("Redesign") | Whether ownership and request-number changes must be audited |
+| L-4 | S4:40-121, 174; S12:27-169; D3:19-98, 148; D6:87-117, 146; D11:35-67 | `f5_log_financial_request`: inline (S4), inline with `actorRoles` (S12), durable (D6), durable with `selfAction` (D11); trigger bound at D3:95-98 | D11:35-67 | Hist: D3, D6, D11 recorded. Obj: trigger bound; body hash not supplied → live version **Unknown** | S4 Unresolved; S12 Proposed; D11 version Unresolved | Authoritative logger; whether `actorRoles` is required |
+| L-5 | S4:123-171, 175; D3:100-146, 149; D6:119-129, 147 | `f5_log_request_attachment` | D6:119-129 | Obj: present; hash not supplied → **Unknown** | S4 Unresolved; D6 Proposed | Confirm the D6 version |
+| L-6 | D6:1-85; D8:1-14 | `f5_audit_records`, `workflow_events.audit_record_id`, deliver, record and retry functions; `created_at` backdating (D6:39-41); fail-closed capture (D8) | — | Hist: D6, D8 recorded. Obj: table present; three function hashes match (section 3.3); column not inspected | Proposed ("Redesign under OD-2"; recovery continuity separate) | How D6/D8's deferred, trapped delivery and D6:39-41 backdating are made to conform to approved OD-2 Q1 for protected events; how pending evidence is treated under D186; recovery continuity |
+| L-7 | D5:46-50 | Pins `search_path` on two F5 functions (46-47) and three F6 functions (48-50); later redefinitions set their own | — | Hist: D5 recorded | Unresolved | Confirm no action |
+
+**OD-2 Q1 (A).** Owner-approved 2026-12-05 (`docs/F20_Event_Ordering_Design.md`, section 12, OD-2 row): "a protected business operation with a required audit event cannot commit unless that event is successfully recorded atomically in the same transaction". It is cited here unchanged and is not reopened or extended.
+
+### 9.9 Linking: S5 versus D3, D6 and D7
+
+| ID | Source and lines | Behaviour | Drizzle counterpart | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|---|
+| K-1 | S5:19-37 | Five `auth.users` foreign keys, `NOT VALID` | None | Obj: constraints not inspected → **Unknown**. Debt item: `docs/DEBT_AND_RISK.md`, Item 20 | Unresolved | Adopt on the Drizzle path; validation and orphan handling |
+| K-2 | S5:70-87 | Data backfill of `requester_profile_id` | None | Obj: data not inspected → **Unknown** | Unresolved | Whether a backfill is needed |
+| K-3 | S5:39-46 = D3:151-156 (refers to S1:229) | Two indexes and the `requester_profile_id` column and FK; the index duplicates S1:229 | D3:151-156 | Obj: column and index not inspected → **Unknown** | Unresolved | Confirm; handle the duplicate index |
+| K-4 | S5:48-66, 256 = D3:158-176, 335 | `f6_link_requester_profile` (identical) and trigger | D3:158-176 | Obj: trigger present; cannot be attributed by hash | Proposed ("Retain, pending hash check") | Confirm after the hash check |
+| K-5 | S5:90-118, 257; D3:178-204, 336 | `f6_link_profile_to_requests` (bodies differ) | D3:178-204 | Obj: trigger present; hash not supplied → **Unknown** | Proposed ("Retain, pending hash check") | Confirm after the hash check |
+| K-6 | S5:122-162; D3:206-245; D4:1-1; D5:1-10 | `request_links` table, indexes, RLS, policies and grants; narrowed dismissal | D3–D5 | Obj: present; dismissal expression = D5; grants match (sections 3.5, 3.6). (I) D3:228-241 would fail after S5:143-156 | Proposed ("Redesign or retire") | Dismissal, half-pairs and grants under LD-1 |
+| K-7 | S5:165-192, 254; D3:247-274, 333; D5:27-45; D6:131-145, 148 | `f6_add_link` | D6:131-145 | Obj: hash = D6:131-145 (section 3.3) | Proposed (F6 row; also inside the F5 row's literal span) | Single assignment and disposition |
+| K-8 | S5:194-252, 255; D3:276-331, 334; D7:1-84 | Inline linking, then queued jobs, processing and retry | D7 | Obj: hashes match D7; trigger present; F56 cron (section 3.10) | Proposed ("Redesign or retire the legacy path") | Coexistence with OD-2 and LD-1; F56 transition |
+| K-9 | — | Existing links, half-pairs and queue rows | — | Aggregates only (section 3.10) | Unresolved (section 6) | Data disposition |
+
+### 9.10 Privilege hardening: S18 and S19
+
+| ID | Source and lines | Behaviour | Drizzle counterpart | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|---|
+| P-1 | S18:62-114 | Database-controlled, immutable `financial_requests.created_at` | None | Obj absent | Proposed ("Redesign") | Adopt on the Drizzle path |
+| P-2 | S18:120-127 | Revoke TRUNCATE, TRIGGER and REFERENCES on five tables. (I) Fails as written on P-H, where three of the tables do not exist | None | Obj: confirmed TRUNCATE grants (section 3.6) | Unresolved | Grant hardening for baseline tables |
+| P-3 | S18:133-143 | Revoke `anon` DML; revoke `authenticated` DELETE on requests and UPDATE/DELETE on events | None | Obj: `anon` holds all seven listed privileges on `financial_requests` (Q6) | Unresolved | Same |
+| P-4 | S18:149-153; S19:154-155 | `ALTER DEFAULT PRIVILEGES` for `postgres` in `public` | None (Drizzle grants per table) | Obj: default ACLs not inspected → **Unknown** | Unresolved | Default-ACL policy |
+| P-5 | S18:156-170 | MAINTAIN revokes | None | MAINTAIN not enumerated → **Unknown** | Unresolved | Include or not |
+
+### 9.11 Attachment authorization: S20
+
+| ID | Source and lines | Behaviour | Drizzle counterpart | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|---|
+| A-1 | S1:152-162 | Baseline `request_attachments` policies (INSERT checks only `auth.uid() = user_id`) | Live | Obj: live (section 3.5) | File Owner-confirmed; end state Proposed to be replaced | Through A-2 |
+| A-2 | S20:44-112 | Three replacement `request_attachments` policies | None | Obj: absent (section 3.5) | Proposed ("Port" Approach A); Approach A approved only for local and disposable verification | Authorize re-verification against a hosted-equivalent predecessor, the Drizzle port and deployment; U-1, U-2, U-3 (a–d), U-4, U-5, U-6, U-8, U-10 |
+| A-3 | S20:126-141 | `request_attachments` privilege revokes and MAINTAIN | None | Obj: `authenticated` holds all seven listed privileges (Q6) | Proposed (within F20), overlapping P-2 and P-3 | Handle in the F20 port or in grant hardening |
+| A-4 | S1:189-223; S20:150-215 | Bucket and four baseline storage policies; three replacements | None | Obj: four baseline present, three absent; no size or MIME restriction (section 3.5) | Proposed ("Port") | Part of A-2 |
+| A-5 | S20:78-79 (comment) | Assumes S10's `financial_requests` SELECT policy as the predecessor | — | Hosted uses S1:139-141 | Unresolved | Which predecessor state verification must assume |
+
+### 9.12 F16, W5 and W6 dependencies
+
+| ID | Source and lines | Behaviour | Drizzle counterpart | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|---|
+| F-1 | S7:8-85 | `approval_stage_tracking` table, indexes, trigger, RLS | None | Obj absent. (R) Application code reads it (`src/hooks/use-sla-dashboard.ts:27`, `src/lib/requests-data.ts:101`, `src/lib/efficiency-data-loader.ts:79,89`) | Proposed ("Port or redesign"; F16 row as corrected in section 9.4) | Port, redesign or remove, and interim handling of application reads |
+| F-2 | S7:97-173 | `f16_is_admin_or_reviewer`, `f16_can_view_approval_stage` | Overlaps D0 intent | Obj absent. Required by S9, S10, S14 | Proposed | Whether any F16 helper survives |
+| F-3 | S7:179-248; S15:271-277 | Stage policies and CRUD grant, later locked down | None | Obj absent | Proposed | Final stage write model |
+| F-4 | S7:262-389, 395-405; S11:1-132; S15:1099-1227 | Three versions of `f16_start_initial_approval_stage` | None | Obj absent. Application code calls it (`src/lib/workflow/run-initialize-workflow.ts:76-80`) | Proposed | Which version, if any |
+| F-5 | S8:17-400, 407-432; S15:1230-1560 | `f16_record_approval_decision`; status writes from a SECURITY DEFINER function with the caller's JWT (I: subject to D11's AAL2 checks) | None | Obj absent. Application code calls it (`src/lib/workflow/record-approval-decision.ts:49`) | Proposed | Port or redesign, compatible with G-1 |
+| F-6 | S9:21-118 | `f16_is_admin`; `profiles` and split `user_roles` policies | Baseline S1:117-137 live (B-9) | Obj: not applied (section 3.5) | Proposed ("Retire or redesign") | Retire or redesign |
+| F-7 | S10:17-84 | `financial_requests` and attachment policy variants | Baseline S1:139-162 live (B-10, A-1) | Obj: not applied; overlaps A-2 | Proposed ("Retire or redesign") | Same |
+| W5-1 | S15:189-214, 283-704 | Initialization helper (first version), state table, claim (394-527) and completion (529-704) | None | Obj absent. Application code calls both RPCs (`src/lib/workflow/initialize-workflow.ts:165,250`) | Proposed ("Port or redesign"; range corrected in section 9.4) | Port or redesign; OD-2 alignment |
+| W5-2 | S15:216-268 | Workflow-field guard trusting `app.f19_*` session settings | None | Obj absent | Proposed ("Redesign"); U7 direction recorded | Replacement trust mechanism |
+| W6-1 | S15:710-1093; S16:49-391 | Amendments table and `f19_amend_request_workflow` (two versions) | None | Obj absent | Proposed ("Redesign"); U9 open | OD-2 (b) design |
+| F19-x | S15:9-179 | `workflow_revision` columns, data update (15-17), queue allowlist, preflight that raises (39-79), stage constraints, stage-history guard | None | Obj: stage table absent; `financial_requests.workflow_revision` not inspected → **Unknown** | Unresolved | Needed only if F-1, G-1's stage rule or W6 is adopted |
+
+### 9.13 Validation and metadata: F22 and F4
+
+| ID | Source and lines | Behaviour | Drizzle counterpart | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|---|
+| V-1 | S3:14-56 | Normalization function and trigger | None | Obj absent | Proposed (alternatives: port, redesign or leave unapplied) | Choose one |
+| V-2 | S3:60-97 | Twelve `NOT VALID` CHECK constraints | None | Obj: **Unknown** (not inspected) | Proposed (same row) | Choose; data validity on hosted |
+| V-3 | S6:21-183 | Metadata enforce and sync functions and triggers; `financial_requests_metadata_valid` CHECK; revokes | None | Obj: functions absent; CHECK **Unknown** | Proposed (same row); U14 direction recorded | Choose; interaction with F20 (S20 header) |
+
+### 9.14 F24 (out of scope)
+
+| ID | Source and lines | Behaviour | Drizzle counterpart | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|---|
+| X24-1 | S21:17-411 | Assignment tables, triggers and administrator RPC | None | Obj absent | Proposed ("Leave unapplied") | Confirm out of scope |
+| X24-2 | S22:11-142 | Renames `f16_record_approval_decision` and recreates it as a wrapper | None | Obj absent; not mechanically repeatable | **Conflicting proposals** (F16 row versus F24 row) | Assign to one disposition |
+| X24-3 | S23:20-598 | Notification tables, processor and cron job (574-598) | None | Obj absent. (R) Application code reads `f24_notifications` (`src/lib/f24-notifications-data.ts:36,110`) | Proposed ("Leave unapplied") | Confirm; how the application read is treated |
+| X24-4 | S24:14-345 | `CREATE EXTENSION IF NOT EXISTS pg_net` (14), email outbox, cron job (327-345) | None | Obj absent | Proposed ("Leave unapplied") | Confirm |
+
+### 9.15 Drizzle-only features
+
+| ID | Source and lines | Behaviour | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|
+| N-1 | D1:1-45; D2:1-4 | F11 requester status notifications | Hist: recorded. Obj: table and trigger present; function hash not supplied | Proposed ("Retain, pending hash check"); U8 direction recorded | Confirm after the hash check |
+| N-2 | D9:1-153 | F10 reviewer notifications | Hist: recorded. Obj: present; exact version not established | Proposed ("Retain, pending hash check") | Same |
+
+### 9.16 Platform prerequisites, default ACLs and out-of-band jobs
+
+| ID | Item | Where relied on | Evidence and limits | Status | Decision required |
+|---|---|---|---|---|---|
+| X-1 | `auth.uid()`, `auth.jwt()`, `auth.role()`; `storage.*`; roles `anon`, `authenticated`, `service_role`; `gen_random_uuid()` | S1; D0; D6/D7 retry gates; D10/D11 | Not in either history; not inventoried | Unresolved | Record as fresh-baseline prerequisites, with platform version |
+| X-2 | Default ACLs in `public` (`postgres`, `supabase_admin`); cross-cutting, refers to P-4 | Source of the Q6 broad grants and `service_role` EXECUTE | **Unknown** | Unresolved | Record or change |
+| X-3 | Extensions `pg_cron` and `pg_net`, and Vault | F56 job (section 3.10); S23, S24 | (I) `pg_cron` and `pg_net` present on hosted; Vault unknown; no Drizzle file installs them | Unresolved | Record as prerequisites |
+| X-4 | `f56-recovery` cron job | `src/routes/api/public/f56-recovery.ts` | (H) Every five minutes as `postgres` via `pg_net` (section 3.10). Created outside migrations (`docs/Consolidated_Production_Deployment_Plan.md`) | Unresolved | How it is recorded and reproduced |
+| X-5 | Secrets: `F56_RECOVERY_SHARED_SECRET` and the managed schedule credential | AGENTS.md F5/F6 rule | Environment configuration | Unresolved | Record in the reconstruction procedure |
+| X-6 | Changes made outside migration tooling | All | Cannot be ruled out | **Unknown** | Which further read-only inventories are required, and how any residual uncertainty is treated |
+
+### 9.17 Decision register
+
+None of these decisions has been made. Each is **Unresolved** until the owner decides it.
+
+| # | Decision | Entries | Depends on |
+|---|---|---|---|
+| 1 | Applied Drizzle files are immutable; changes only by forward migration | Section 9.2 (D0–D11) | — |
+| 2 | For each of S3–S24, separately: Q-R (designation as retained historical evidence), Q-L (active directory) and Q-E (fresh-environment eligibility) | Sections 9.2, 9.3 | — |
+| 3 | Narrow the over-broad section 4 rows; give S22 a single disposition | Section 9.4; X24-2 | — |
+| 4 | Read-only evidence required before approval: constraints, columns, indexes, default ACLs, MAINTAIN, extensions and Vault, `cron.job`, outstanding function hashes. X-6 can be narrowed but not closed by read-only inventories; any residual uncertainty must be accepted or addressed by the owner | L-1 to L-5, K-1 to K-5, V-2, V-3, F19-x, P-4, P-5, B-8, N-1, N-2, X-2, X-3, X-6 | — |
+| 5 | Status-transition and trust-anchor model, including insert-time status | G-1, G-2, G-3, B-10, F-5 | 4 |
+| 6 | `workflow_events` write and provenance model, including the application's direct insert | W-1 to W-6 | 4 |
+| 7 | How the authoritative audit logger, its tracked-field set, F5 recovery continuity and the implementation design satisfy the **approved** OD-2 Q1 atomicity and fail-closed requirement for protected operations. Includes how D6/D8 deferred, trapped delivery and D6:39-41 backdating are brought into conformance, and how separately classified pending evidence is handled under D186. OD-2 Q1 itself is not reopened, and it does not by itself decide non-protected events | L-2 to L-6 | 4, 6 |
+| 8 | F16, W5 and W6 scope, and interim handling of application call sites that reach absent objects | F-1 to F-7, W5-1, W5-2, W6-1, F19-x | 5 |
+| 9 | Linking under LD-1 | K-1 to K-8 | 4, 7 |
+| 10 | Privilege and integrity hardening for baseline tables, default ACLs, role-management AAL | P-1 to P-5, A-3, B-7, B-9, X-2 | 4 |
+| 11 | F20: predecessor state, re-verification, port and deployment authorizations, open U-items. Re-verification uses a predecessor modelled on P-H; it does not depend on the finalized P-F (decision 13) | A-1 to A-5 | 3, 10 |
+| 12 | Validation and metadata (F22 and F4) | V-1 to V-3 | 4 |
+| 13 | **Downstream: fresh-environment baseline composition and record.** Already fixed by owner decisions: S1 as the canonical historical definition, and S2's exclusion. Still to determine: which, if any, of S3–S24 are eligible to execute; the Drizzle journal as it then stands; platform prerequisites, extensions, default ACLs, the F56 job and secrets. Can be finalized only after its dependencies | B-3, B-8, X-1 to X-5 | 1, 2 (Q-E for each of S3–S24), 4, 5, 6, 7, 8, 9, 10, 11, 12, 15 |
+| 14 | Confirmations and no-ops | B-4, B-5, B-6, N-1, N-2, L-7 | 4 |
+| 15 | F24 scope and the application's `f24_notifications` read | X24-1 to X24-4 | 3 |
+| 16 | Data aspects only: existing links, half-pairs, queue rows, audit records | K-9; data aspects of L-6 | 7, 9 |
+
+### 9.18 Not verifiable from repository evidence
+
+- Whether every file in the 2026-12-03 run applied without error; the repository records only the baseline used.
+- Every "fails" and "would execute" entry in section 9.3. These are inferences about P-H; no file was executed.
+- Whether hosted has any F22, F4 or F6 constraint names (S3, S5 and S6 remain **Unknown**).
+- Whether Vault exists on hosted (S24).
+- Whether any tooling treats `supabase/migrations` as pending (Q-L).
+- Whether P-F would reproduce P-H.
+- Whether SQL was ever run on hosted outside migration tooling (X-6).
+- Whether `runInitializeWorkflow` and its direct `workflow_events` insert are reached at run time.
 
 ## Appendix: correction log (review pass, 2026-12-12)
 
@@ -530,3 +845,16 @@ The assessment as first returned was corrected before recording:
 2. **Gap status.** The hosted Drizzle migration-history hash-comparison gap is closed for `0000`–`0011`. The earlier "`0000` only" and "outstanding for `0001`–`0011`" statements (previous appendix, item 2) are superseded.
 3. **Qualifications preserved.** The Drizzle SHA-256 convention is not verified from the project's own runner. The table stores hashes, not SQL. Matching history does not establish that current hosted objects all reflect the migrations; function versions not established in section 3.3 remain not established.
 4. **Unchanged.** The section 6.1 owner decisions on `…002922` and `…002943` are unchanged. No other disposition is changed or approved. The Supabase and Drizzle migration histories remain unreconciled. Fresh-environment reconstruction design and verification remain separate outstanding work. Nothing is authorized.
+
+## Appendix: behaviour-level disposition register
+
+1. **Added section 9.** A behaviour-level register refining section 4. It covers:
+   - file labels, status values and the assessed hosted-baseline model (P-H);
+   - three separate questions for S3–S24: retention as evidence, directory location and fresh-environment eligibility;
+   - an executability classification that separates mechanical repeatability from semantic effect;
+   - scope corrections to over-broad section 4 rows, including the F16/F24 overlap at S22 and the W5 range;
+   - per-behaviour entries with exact SQL line ranges, each statement assigned to one entry;
+   - a prioritized decision register, in which the fresh-environment baseline composition is downstream (decision 13).
+2. **OD-2 Q1.** Cited unchanged as owner-approved. Decision 7 concerns how the logger, tracked fields, recovery continuity and implementation design satisfy it; Q1 is not reopened or extended.
+3. **Cross-references.** Added pointers from the status line, section 4, section 6, section 7 step 2 and section 8 to section 9.
+4. **Unchanged.** The section 6.1 owner decisions are quoted verbatim and not expanded. Every section 9 status other than the two owner-confirmed baseline decisions and the cited approved decisions is a proposal, an open question or an evidence gap. The migration histories remain unreconciled. Nothing is authorized.
